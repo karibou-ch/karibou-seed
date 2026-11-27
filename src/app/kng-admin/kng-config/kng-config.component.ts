@@ -14,7 +14,8 @@ import {
   UserAddress,
   DocumentHeader,
   Utils,
-  Hub
+  Hub,
+  CalendarService
 } from 'kng2-core';
 
 import { ActivatedRoute } from '@angular/router';
@@ -66,6 +67,7 @@ export class KngConfigComponent implements OnInit, OnDestroy {
     // this.config.shared.checkout.payment = this.config.shared.checkout.payment || {};
     // this.config.shared.checkout.message = this.config.shared.checkout.message || {};
     this.config.shared.welcome.message = this.config.shared.welcome.message || {};
+    this.config.shared.shipping = this.config.shared.shipping || {};
     this.config.shared.faq_title = this.config.shared.faq_title || {fr:'',en:''};
     ['subscription','business','institution'].forEach(service => {
       this.config.shared[service] = Object.assign({
@@ -159,6 +161,11 @@ export class KngConfigComponent implements OnInit, OnDestroy {
 
 
   onConfigSave() {
+    const spec = this.config.shared.shipping && this.config.shared.shipping.defaultTimeByDay;
+    if (!CalendarService.isValidDefaultTimeByDay(spec)) {
+      this.$snack.open('Jour 0..6, créneau 8,10,12,14,16,18, séparateur :,  — ex: 0:16,1:16,2:16,3:16,4:16,5:16,6:12', 'OK');
+      return;
+    }
     this.isReady = false;
     this.isLoading = true;
     this.$config.save(this.config).subscribe(
