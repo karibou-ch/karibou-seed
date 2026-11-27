@@ -1,12 +1,13 @@
 {
   "name": "karibou-seed",
-  "version": "5.5.154",
+  "version": "5.5.156",
   "scripts": {
     "unused-css": "ngx-unused-css",
     "ng": "ng",
     "start": "NODE_OPTIONS=--openssl-legacy-provider ng serve",
     "predeploy": "npm version patch --no-git-tag-version",
-    "deploy": "npm run predeploy && npm run build",
+    "prebuild": "npm version patch --no-git-tag-version",
+    "deploy": "npm run build",
     "build": "NODE_OPTIONS=--openssl-legacy-provider ng build --configuration production",
     "build:test": "NODE_OPTIONS=--openssl-legacy-provider ng test --watch=false --browsers=ChromeHeadless",
     "analyse": "source-map-explorer ./dist/*es2017*.js ./dist/*es2017*.js.map --html dist/stack.html",
