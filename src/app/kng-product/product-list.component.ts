@@ -71,6 +71,7 @@ export class ProductListComponent implements OnInit {
   filterChild: string;
   childSub$;
   private shippingSub: SubscriptionLike;
+  private readonly themeChildren: any[] = [];
   childMap: any;
   scrollDirection: number;
   scrollToCategory: string;
@@ -328,6 +329,7 @@ export class ProductListComponent implements OnInit {
 
   async ngOnInit() {
     const category = this.$route.snapshot.params['category'];
+    const theme = this.$route.snapshot.params['theme'];
     const shopname = this.$route.snapshot.params['shop'];
 
 
@@ -354,6 +356,10 @@ export class ProductListComponent implements OnInit {
       this.category.current.description =this.config.shared.business.h[this.locale];
       document.title = this.category.current.name;
       this.productsByAttribute('business');
+    }
+
+    else if(theme) {
+      this.productsByTheme(theme);
     }
 
     //
@@ -395,6 +401,11 @@ export class ProductListComponent implements OnInit {
         return;
       }
       if (typeof this.options.when !== 'string' || !this.category.slug) {
+        return;
+      }
+      const theme = (this.options as any).theme;
+      if (theme) {
+        this.productsByTheme(theme);
         return;
       }
       this.productsByCategory(this.category.slug);
@@ -441,6 +452,9 @@ export class ProductListComponent implements OnInit {
   //
   // return a child category IFF a product is refers to it
   getChildCategory(category: Category) {
+    if(!category || !Array.isArray(category.child) || (category as any).type === 'theme') {
+      return this.themeChildren;
+    }
     if(!category.child.length || this.category.categories.length > 1) {
       return (this.products.length)? (this.category.categories as Category[]):[];
     }
@@ -548,6 +562,34 @@ export class ProductListComponent implements OnInit {
       //
       // set vendors after toggle of child category
       this.setVendors();
+      this.cdr.markForCheck();
+    });
+  }
+
+  productsByTheme(slug: string) {
+    const themes = (this.category.categories || []).filter(cat => cat.type === 'theme');
+    const found = themes.find(cat => cat.slug === slug);
+    const current = Object.assign({}, found || {}, {
+      name: found ? found.name : slug,
+      slug,
+      type: 'theme',
+      child: this.themeChildren
+    });
+    this.category.categories = [current as any];
+    this.category.slug = slug;
+    this.category.current = current as any;
+    document.title = current.name;
+    this.options.hub = this.store;
+    this.options.available = true;
+    this.options.status = true;
+    (this.options as any).theme = slug;
+    const when = (this.$cart.getCurrentShippingDay() || this.$calendar.nextShippingDay(this.user, this.hub)) as Date;
+    if(when) {
+      this.options.when = when.toISOString();
+    }
+    this.$product.select(this.options).subscribe((products: Product[]) => {
+      this.cache.products = this.products = products || [];
+      this.selections = [];
       this.cdr.markForCheck();
     });
   }
