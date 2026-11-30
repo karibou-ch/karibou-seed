@@ -402,6 +402,11 @@ export class ProductListComponent implements OnInit {
       if (typeof this.options.when !== 'string' || !this.category.slug) {
         return;
       }
+      const theme = (this.options as any).theme;
+      if (theme) {
+        this.productsByTheme(theme);
+        return;
+      }
       this.productsByCategory(this.category.slug);
     });
   }
@@ -446,6 +451,12 @@ export class ProductListComponent implements OnInit {
   //
   // return a child category IFF a product is refers to it
   getChildCategory(category: Category) {
+    if(!category || !Array.isArray(category.child)) {
+      return [];
+    }
+    if((category as any).type === 'theme') {
+      return [];
+    }
     if(!category.child.length || this.category.categories.length > 1) {
       return (this.products.length)? (this.category.categories as Category[]):[];
     }
@@ -559,7 +570,14 @@ export class ProductListComponent implements OnInit {
 
   productsByTheme(slug: string) {
     const themes = (this.category.categories || []).filter(cat => cat.type === 'theme');
-    const current = themes.find(cat => cat.slug === slug) || {name: slug, slug, child: []};
+    const found = themes.find(cat => cat.slug === slug);
+    const current = Object.assign({}, found || {}, {
+      name: found ? found.name : slug,
+      slug,
+      type: 'theme',
+      child: []
+    });
+    this.category.categories = [current as any];
     this.category.slug = slug;
     this.category.current = current as any;
     document.title = current.name;
