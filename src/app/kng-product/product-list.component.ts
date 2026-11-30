@@ -328,6 +328,7 @@ export class ProductListComponent implements OnInit {
 
   async ngOnInit() {
     const category = this.$route.snapshot.params['category'];
+    const theme = this.$route.snapshot.params['theme'];
     const shopname = this.$route.snapshot.params['shop'];
 
 
@@ -354,6 +355,10 @@ export class ProductListComponent implements OnInit {
       this.category.current.description =this.config.shared.business.h[this.locale];
       document.title = this.category.current.name;
       this.productsByAttribute('business');
+    }
+
+    else if(theme) {
+      this.productsByTheme(theme);
     }
 
     //
@@ -548,6 +553,27 @@ export class ProductListComponent implements OnInit {
       //
       // set vendors after toggle of child category
       this.setVendors();
+      this.cdr.markForCheck();
+    });
+  }
+
+  productsByTheme(slug: string) {
+    const themes = (this.category.categories || []).filter(cat => cat.type === 'theme');
+    const current = themes.find(cat => cat.slug === slug) || {name: slug, slug, child: []};
+    this.category.slug = slug;
+    this.category.current = current as any;
+    document.title = current.name;
+    this.options.hub = this.store;
+    this.options.available = true;
+    this.options.status = true;
+    (this.options as any).theme = slug;
+    const when = (this.$cart.getCurrentShippingDay() || this.$calendar.nextShippingDay(this.user, this.hub)) as Date;
+    if(when) {
+      this.options.when = when.toISOString();
+    }
+    this.$product.select(this.options).subscribe((products: Product[]) => {
+      this.cache.products = this.products = products || [];
+      this.selections = [];
       this.cdr.markForCheck();
     });
   }
