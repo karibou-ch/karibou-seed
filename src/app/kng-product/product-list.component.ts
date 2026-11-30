@@ -71,6 +71,7 @@ export class ProductListComponent implements OnInit {
   filterChild: string;
   childSub$;
   private shippingSub: SubscriptionLike;
+  private readonly themeChildren: any[] = [];
   childMap: any;
   scrollDirection: number;
   scrollToCategory: string;
@@ -451,11 +452,8 @@ export class ProductListComponent implements OnInit {
   //
   // return a child category IFF a product is refers to it
   getChildCategory(category: Category) {
-    if(!category || !Array.isArray(category.child)) {
-      return [];
-    }
-    if((category as any).type === 'theme') {
-      return [];
+    if(!category || !Array.isArray(category.child) || (category as any).type === 'theme') {
+      return this.themeChildren;
     }
     if(!category.child.length || this.category.categories.length > 1) {
       return (this.products.length)? (this.category.categories as Category[]):[];
@@ -575,7 +573,7 @@ export class ProductListComponent implements OnInit {
       name: found ? found.name : slug,
       slug,
       type: 'theme',
-      child: []
+      child: this.themeChildren
     });
     this.category.categories = [current as any];
     this.category.slug = slug;
