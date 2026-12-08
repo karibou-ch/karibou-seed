@@ -79,7 +79,7 @@
 
 
 <!-- MOBILE SEARCH  -->
-<kng-search class="home" [hidden]="isMinimal" [themes]="homeThemes" [class.active]="availableSearch"></kng-search>
+<kng-search class="home" [hidden]="isMinimal" [themes]="themes" [class.active]="availableSearch"></kng-search>
 
 <!-- CATEGORY -->
 <!-- FIXED SIZE -->
@@ -141,7 +141,7 @@
   </div>
 
   <!-- SEARH -->
-  <kng-search-bar [hidden]="isMinimal" [themes]="homeThemes" [class.active]="availableSearch"></kng-search-bar>
+  <kng-search-bar [hidden]="isMinimal" [themes]="themes" [class.active]="availableSearch"></kng-search-bar>
 
   <!-- THEMES -->
 
@@ -253,9 +253,16 @@
       <i [class]="category.image" class="icon hide-md hide-lg"></i>
       <span>{{getCategoryI18n(category)}}</span>
     </li>
-    <li [routerLink]="['/store',store,'home','theme',theme.slug]"
+  </ul>
+
+  <!-- THEMES : FIXME route /home/theme/:slug -->
+  <ul *ngIf="themes.length">
+    <li class="menu-section-title hide-sm">
+      <b>Les thèmes</b>
+    </li>
+    <li [routerLink]="['/store',store,'home','category',theme.slug]"
         class="subs-item"
-        *ngFor="let theme of menuThemes">
+        *ngFor="let theme of themes">
       <span>{{theme.name}}</span>
     </li>
   </ul>
