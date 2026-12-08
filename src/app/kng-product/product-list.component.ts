@@ -71,7 +71,6 @@ export class ProductListComponent implements OnInit {
   filterChild: string;
   childSub$;
   private shippingSub: SubscriptionLike;
-  private readonly themeChildren: any[] = [];
   childMap: any;
   scrollDirection: number;
   scrollToCategory: string;
@@ -359,7 +358,8 @@ export class ProductListComponent implements OnInit {
     }
 
     else if(theme) {
-      this.productsByTheme(theme);
+      // FIXME: route /home/theme/:slug. En attendant /home/category/:slug.
+      this.productsByCategory(theme);
     }
 
     //
@@ -401,11 +401,6 @@ export class ProductListComponent implements OnInit {
         return;
       }
       if (typeof this.options.when !== 'string' || !this.category.slug) {
-        return;
-      }
-      const theme = (this.options as any).theme;
-      if (theme) {
-        this.productsByTheme(theme);
         return;
       }
       this.productsByCategory(this.category.slug);
@@ -452,8 +447,8 @@ export class ProductListComponent implements OnInit {
   //
   // return a child category IFF a product is refers to it
   getChildCategory(category: Category) {
-    if(!category || !Array.isArray(category.child) || (category as any).type === 'theme') {
-      return this.themeChildren;
+    if(!category || !Array.isArray(category.child)) {
+      return [];
     }
     if(!category.child.length || this.category.categories.length > 1) {
       return (this.products.length)? (this.category.categories as Category[]):[];
@@ -566,52 +561,36 @@ export class ProductListComponent implements OnInit {
     });
   }
 
-  productsByTheme(slug: string) {
-    const themes = (this.category.categories || []).filter(cat => cat.type === 'theme');
-    const found = themes.find(cat => cat.slug === slug);
-    const current = Object.assign({}, found || {}, {
-      name: found ? found.name : slug,
-      slug,
-      type: 'theme',
-      child: this.themeChildren
-    });
-    this.category.categories = [current as any];
-    this.category.slug = slug;
-    this.category.current = current as any;
-    document.title = current.name;
-    this.options.hub = this.store;
-    this.options.available = true;
-    this.options.status = true;
-    (this.options as any).theme = slug;
-    const when = (this.$cart.getCurrentShippingDay() || this.$calendar.nextShippingDay(this.user, this.hub)) as Date;
-    if(when) {
-      this.options.when = when.toISOString();
-    }
-    this.$product.select(this.options).subscribe((products: Product[]) => {
-      this.cache.products = this.products = products || [];
-      this.selections = [];
-      this.cdr.markForCheck();
-    });
-  }
-
   productsByCategory(category) {
 
 
     this.selections = [];
+    this.childMap = {};
     const when = (this.$cart.getCurrentShippingDay()|| this.$calendar.nextShippingDay(this.user,this.hub)) as Date;
     this.options.hub = this.store;
     this.options.when = when.toISOString();
-    this.options.bundle = false;
     this.options.business = false;
+    delete (this.options as any).theme;
 
     this.options.lastMinute = this.$cart.isCurrentShippingLastMinute();
 
 
     this.category.slug = category;
     this.category.current = this.category.categories.find(cat => cat.slug == category);
+    if(!this.category.current) {
+      this.products = [];
+      this.cdr.markForCheck();
+      return;
+    }
+    const isTheme = (this.category.current as any).type === 'theme';
     this.category.categories = [this.category.current];
-    this.bgStyle = 'url(' + this.category.current.cover + ')';
+    this.bgStyle = 'url(' + (this.category.current.cover || '') + ')';
     document.title = this.category.current.name;
+    if(isTheme) {
+      delete (this.options as any).bundle;
+    } else {
+      this.options.bundle = false;
+    }
 
     //
     // old google reference goes wrong
@@ -626,9 +605,10 @@ export class ProductListComponent implements OnInit {
 
     this.$product.findByCategory(category, this.options).subscribe((products: Product[]) => {
       //
-      // sort product and fork selection
-      this.cache.products = this.products = products.sort(this.sortProducts);
-      this.selections = this.products.filter(product => product.attributes.home);
+      // Un thème garde l'ordre du corpus (section, pinned, rank).
+      // attributes.home est pinned pour cette réponse, pas une valeur MongoDB.
+      this.cache.products = this.products = isTheme ? (products || []) : products.sort(this.sortProducts);
+      this.selections = this.products.filter(product => product.attributes && product.attributes.home);
 
 
       //

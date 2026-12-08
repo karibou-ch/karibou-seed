@@ -84,7 +84,7 @@
     <div class="further-product-container" [class.large]="isForSubscriptionBusiness" [hidden]="scrollLocked">
       <kng-product-grouped-list class=""
       *ngIf="products.length"
-        alphasort="true"
+        [alphasort]="category.current?.type !== 'theme'"
         showSection="true"
         [clazz]="isForSubscriptionBusiness?'large':''"
         [displayVendor]="true"
