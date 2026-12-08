@@ -8,6 +8,7 @@ import {
   ViewChild,
   ViewEncapsulation
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { i18n, KngNavigationStateService } from '../common';
 import { Category } from 'kng2-core';
 
@@ -52,7 +53,8 @@ export class KngSearchBarComponent implements OnInit {
 
   constructor(
     public $i18n: i18n,
-    public $navigation: KngNavigationStateService
+    public $navigation: KngNavigationStateService,
+    private router: Router
   ) {
     this.$navigation.search$().subscribe((keyword)=>{
       if(keyword == 'clear'||keyword == 'favoris'||keyword == 'discount') {
@@ -143,6 +145,16 @@ export class KngSearchBarComponent implements OnInit {
     this.search.nativeElement.value = themeName;
     this.doInput(themeName);
     this.isSearchFocused = false;
+  }
+
+  // FIXME: /home/theme/:slug. En attendant /home/category/:slug.
+  doOpen(theme: Category) {
+    this.isSearchFocused = false;
+    const store = this.$navigation.store;
+    if(!theme || !theme.slug || !store) {
+      return;
+    }
+    this.router.navigate(['/store', store, 'home', 'category', theme.slug]);
   }
 
   doClear() {
