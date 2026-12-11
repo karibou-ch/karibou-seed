@@ -8,11 +8,12 @@ import {
   ViewChildren,
   ViewChild
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   ProductService,
   Product,
+  Category,
   User,
   Config,
   LoaderService,
@@ -43,6 +44,7 @@ export class ProductSwipeComponent implements OnInit {
   @Input() discount: boolean;
   @Input() pinned: boolean;
   @Input() boost: boolean;
+  @Input() theme: Category;
   @Input() set products(products: Product[]) {
     const native: HTMLElement = this.$elem.nativeElement;
     this._products = products;
@@ -74,6 +76,7 @@ export class ProductSwipeComponent implements OnInit {
       action_favorites: 'Tous les produits populaires',
       action_discount: 'Toutes les offres du moment',
       action_pinned: 'Tous les épinglés',
+      action_more: 'Voir plus',
       title_discount: 'Les offres du moment %',
       title_mailchimp: 'Les plus prisés `ღ´',
       title_select: 'Les plus prisés',
@@ -84,6 +87,7 @@ export class ProductSwipeComponent implements OnInit {
       action_favorites: 'All most popular',
       action_discount: 'All current offers',
       action_pinned: 'All pinned',
+      action_more: 'See more',
       title_discount: 'Current offers %',
       title_mailchimp: 'Best sellers `ღ´',
       title_select: 'Best sellers',
@@ -99,7 +103,8 @@ export class ProductSwipeComponent implements OnInit {
     private $product: ProductService,
     private $cdr: ChangeDetectorRef,
     private $loader: LoaderService,
-    private $cart: CartService
+    private $cart: CartService,
+    private $router: Router
   ) {
 
     // ✅ SYNCHRONE: Récupération immédiate des données cached
@@ -128,6 +133,9 @@ export class ProductSwipeComponent implements OnInit {
   }
 
   get actionLabel() {
+    if (this.theme) {
+      return this.i18n[this.$i18n.locale].action_more;
+    }
     if (this.discount) {
       return this.i18n[this.$i18n.locale].action_discount;
     }
@@ -151,6 +159,9 @@ export class ProductSwipeComponent implements OnInit {
   }
 
   get title() {
+    if (this.theme) {
+      return this.theme.name;
+    }
     if (this.mailchimp) {
       return this.i18n[this.$i18n.locale].title_mailchimp;
     }
@@ -178,6 +189,14 @@ export class ProductSwipeComponent implements OnInit {
     this.loadProducts();
   }
 
+  doAction() {
+    if (this.theme) {
+      this.$router.navigate(['/store', this.hub, 'home', 'category', this.theme.slug]);
+      return;
+    }
+    this.doSearch(this.action);
+  }
+
   doSearch(link) {
     this.$navigation.searchAction(link);
   }
@@ -190,8 +209,15 @@ export class ProductSwipeComponent implements OnInit {
     this.options.when = this.$cart.getCurrentShippingDay().toISOString();
     this.options.swipe = true;
     //
+    // theme pinned
+    if (this.theme && this.theme.slug) {
+      this.options.theme = this.theme.slug;
+      this.options.pinned = true;
+      delete this.options.popular;
+    }
+    //
     // mailchimp
-    if (this.mailchimp && this.config.shared.mailchimp) {
+    else if (this.mailchimp && this.config.shared.mailchimp) {
       const mailchimp = this.config.shared.mailchimp[this.hub] || [];
       if (mailchimp.length) {
         this.options.skus = mailchimp.map(media => media.sku).filter(sku => !!sku);
@@ -226,8 +252,9 @@ export class ProductSwipeComponent implements OnInit {
 
 
     this.$product.select(this.options).subscribe((products: Product[]) => {
-      this.hideIfEmpty = (products.length < 4);
-      this.products = products.sort(this.sortByDate).slice(0, divider);
+      this.hideIfEmpty = this.theme ? (products.length < 1) : (products.length < 4);
+      const list = this.theme ? products : products.sort(this.sortByDate);
+      this.products = list.slice(0, divider);
       this.$cdr.markForCheck();
       // setTimeout(()=>{
       //   try {

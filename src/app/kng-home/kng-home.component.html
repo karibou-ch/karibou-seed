@@ -75,6 +75,8 @@
 <!-- PINNED (isMinimal for b2b-school)-->
 <kng-product-swipe class="boost theme-gradient"  [user]="user"  [boost]="true" [hub]="store" >
 </kng-product-swipe>
+<kng-product-swipe *ngFor="let t of themes; trackBy: trackByThemeSlug" [user]="user" [theme]="t" [hub]="store">
+</kng-product-swipe>
 
 
 
@@ -239,6 +241,18 @@
     </li>
   </ul>
 
+  <!-- THEMES : FIXME route /home/theme/:slug -->
+  <ul *ngIf="themes.length">
+    <li class="menu-section-title hide-sm">
+      <b>Les thèmes</b>
+    </li>
+    <li [routerLink]="['/store',store,'home','category',theme.slug]"
+        class="subs-item"
+        *ngFor="let theme of themes; trackBy: trackByThemeSlug">
+      <span>{{theme.name}}</span>
+    </li>
+  </ul>
+
   <!-- CATEGORY on mobile+desktop -->
   <ul class="">
     <li class="menu-section-title hide-sm">
@@ -252,18 +266,6 @@
       <!-- <img [src]="category.cover" hidden> -->
       <i [class]="category.image" class="icon hide-md hide-lg"></i>
       <span>{{getCategoryI18n(category)}}</span>
-    </li>
-  </ul>
-
-  <!-- THEMES : FIXME route /home/theme/:slug -->
-  <ul *ngIf="themes.length">
-    <li class="menu-section-title hide-sm">
-      <b>Les thèmes</b>
-    </li>
-    <li [routerLink]="['/store',store,'home','category',theme.slug]"
-        class="subs-item"
-        *ngFor="let theme of themes">
-      <span>{{theme.name}}</span>
     </li>
   </ul>
 
