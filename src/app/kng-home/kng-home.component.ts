@@ -56,6 +56,7 @@ export class KngHomeComponent implements OnInit, OnDestroy {
   displaySlug: string;
   scrollDirection:number;
   scrollLocked:boolean;
+  selectedHomeTheme: Category | null = null;
   private servicesCacheKey = '';
   private servicesCache: ConfigServiceContent[] = [];
 
@@ -447,6 +448,30 @@ export class KngHomeComponent implements OnInit, OnDestroy {
       return [];
     }
     return this.categories.filter(c => c.type === 'theme');
+  }
+
+  get homeThemes(): Category[] {
+    return this.themes
+      .filter((c: any) => c.active !== false && c.home !== false)
+      .sort(this.sortByWeight);
+  }
+
+  get activeHomeTheme(): Category | null {
+    const list = this.homeThemes;
+    if (!list.length) {
+      return null;
+    }
+    if (this.selectedHomeTheme) {
+      const match = list.find(c => (c.slug || c.name) === (this.selectedHomeTheme.slug || this.selectedHomeTheme.name));
+      if (match) {
+        return match;
+      }
+    }
+    return list[0];
+  }
+
+  onSelectHomeTheme(theme: Category) {
+    this.selectedHomeTheme = theme;
   }
 
   //

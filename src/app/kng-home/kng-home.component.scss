@@ -392,6 +392,13 @@ kng-product-swipe.boost{
   }
 
 }
+
+kng-product-swipe.theme {
+  padding: 0;
+  @media (max-width: 899px) {
+    padding: 0;
+  }
+}
 kng-search.search-mobile,
 kng-search.home{
   margin: 20px 10px;
