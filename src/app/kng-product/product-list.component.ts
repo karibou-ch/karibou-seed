@@ -631,10 +631,25 @@ export class ProductListComponent implements OnInit {
       });
 
       if (isTheme) {
-        const children = this.category.current.child || [];
-        this.themeSectionChips = children
-          .filter(child => this.childMap[child.name])
-          .map(child => ({ name: child.name, weight: child.weight || 0 }))
+        const weightByName = new Map<string, number>();
+        (this.category.current.child || []).forEach(child => {
+          if (child && child.name) {
+            weightByName.set(child.name, child.weight || 0);
+          }
+        });
+        const chips = new Map<string, number>();
+        this.products.forEach(product => {
+          const name = (product.belong && product.belong.name) || (product.categories && product.categories.name);
+          if (!name || chips.has(name)) {
+            return;
+          }
+          const weight = weightByName.has(name)
+            ? weightByName.get(name)
+            : ((product.categories && product.categories.weight) || 0);
+          chips.set(name, weight);
+        });
+        this.themeSectionChips = Array.from(chips.entries())
+          .map(([name, weight]) => ({ name, weight }))
           .sort((a, b) => a.weight - b.weight);
       }
 

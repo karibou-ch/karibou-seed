@@ -94,6 +94,8 @@ export class ProductGroupedListComponent implements OnInit {
     // this.belongs = categories.map(cat => cat.child||[]).flat();
 
     if (!this.categories.length) {
+      // An empty list must not keep the previous page's child grouping.
+      this.isChildCategory = false;
       if(this.products && this.products.length) {
         this.productsGroupByCategory();
       }
@@ -348,14 +350,19 @@ export class ProductGroupedListComponent implements OnInit {
       //
       // grouped category is not available for Child
 
-      const categoryOrGroupName = this.isChildCategory ? product.belong.name : product.categories.name;
+      const belongName = product.belong && product.belong.name;
+      const categoryName = product.categories && product.categories.name;
+      const categoryOrGroupName = this.isChildCategory ? (belongName || categoryName) : categoryName;
+      if (!categoryOrGroupName) {
+        return;
+      }
       if (!this.group[categoryOrGroupName]) {
         this.group[categoryOrGroupName] = [];
         inferedCategories.push({
           name: categoryOrGroupName,
-          slug: product.categories.slug,
+          slug: (product.categories && product.categories.slug) || categoryOrGroupName,
           active: true,
-          weight: product.categories.weight || 1
+          weight: (product.categories && product.categories.weight) || 1
         })
       }
       this.group[categoryOrGroupName].push(product);
