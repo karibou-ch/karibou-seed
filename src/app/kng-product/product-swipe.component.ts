@@ -376,10 +376,15 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       this.loadProducts();
       return;
     }
-    // The products setter hides the host. Clearing _products alone leaves
-    // the header and the call to action over an empty list.
-    this.hideIfEmpty = true;
-    this.products = [];
+    this._products = [];
+    if (this.isThemeMode) {
+      // The pills and see-all live in this block. Hiding the host removes
+      // the way back to a theme that already loaded.
+      this.$elem.nativeElement.classList.remove('hide');
+    } else {
+      this.hideIfEmpty = true;
+      this.products = [];
+    }
     this.$cdr.markForCheck();
   }
 
