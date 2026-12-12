@@ -445,14 +445,19 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
         this._products = [];
         this.$cdr.markForCheck();
       }
-      // A theme is not the product's category. /v1/products/category/:slug
-      // filters products.categories to that document and comes back empty.
-      // Search resolves the theme name through classifiedGetSKUS.
-      const searchOptions: any = { when };
+      // Same corpus as the theme page: slug order (section, pinned, rank),
+      // not a keyword ranking of the theme name.
+      const themeOptions: any = {
+        available: true,
+        status: true,
+        when,
+        reload: this.sessionKey === 'anon' ? 0 : 1
+      };
       if (this.hub) {
-        searchOptions.hub = this.hub;
+        themeOptions.hub = this.hub;
       }
-      this.loadSub = this.$product.search(this.theme.name || this.theme.slug, searchOptions).subscribe((raw: any) => {
+      const themeSlug = this.theme.slug || this.theme.name;
+      this.loadSub = this.$product.findByCategory(themeSlug, themeOptions).subscribe((raw: any) => {
         if (!Array.isArray(raw)) {
           this.failLoad();
           return;
