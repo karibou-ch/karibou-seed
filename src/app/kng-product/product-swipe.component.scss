@@ -42,16 +42,8 @@ kng-product-swipe {
       box-sizing: border-box;
       text-align: left;
       margin-bottom: 0;
-      padding: 24px 28px;
+      padding: 0;
       overflow: hidden;
-
-      @media (min-width: 600px) and (max-width: 899px) {
-        padding: 20px;
-      }
-
-      @media (max-width: 599px) {
-        padding: 16px;
-      }
     }
 
     .swipe-eyebrow {
@@ -279,6 +271,15 @@ kng-product-swipe {
       section.swipe-header {
         background-color: var(--kng-swipe-header);
         color: var(--kng-swipe-on-header);
+        padding: 24px 28px;
+
+        @media (min-width: 600px) and (max-width: 899px) {
+          padding: 20px;
+        }
+
+        @media (max-width: 599px) {
+          padding: 16px;
+        }
       }
 
       .swipe-header__decor {
