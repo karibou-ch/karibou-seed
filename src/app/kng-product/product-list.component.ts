@@ -54,6 +54,7 @@ export class ProductListComponent implements OnInit {
 
   password: string;
   user: User;
+  private allCategories: Category[] = [];
   category: {
     slug: string;
     categories: Category[];
@@ -124,7 +125,8 @@ export class ProductListComponent implements OnInit {
     const loader = this.$route.snapshot.parent.data.loader;
     this.config = loader[0];
     this.user = loader[1];
-    this.category.categories = loader[2];
+    this.allCategories = (loader[2] || []).slice();
+    this.category.categories = this.allCategories.slice();
     this.activeMenu = true;
     this.getNextPage.bind(this);
     this.scrollDirection = 0;
@@ -576,14 +578,14 @@ export class ProductListComponent implements OnInit {
 
 
     this.category.slug = category;
-    this.category.current = this.category.categories.find(cat => cat.slug == category);
+    this.category.current = this.allCategories.find(cat => cat.slug == category);
     if(!this.category.current) {
       this.products = [];
       this.cdr.markForCheck();
       return;
     }
     const isTheme = (this.category.current as any).type === 'theme';
-    this.category.categories = [this.category.current];
+    this.category.categories = isTheme ? [] : [this.category.current];
     this.bgStyle = 'url(' + (this.category.current.cover || '') + ')';
     document.title = this.category.current.name;
     if(isTheme) {
@@ -609,6 +611,17 @@ export class ProductListComponent implements OnInit {
       // attributes.home est pinned pour cette réponse, pas une valeur MongoDB.
       this.cache.products = this.products = isTheme ? (products || []) : products.sort(this.sortProducts);
       this.selections = this.products.filter(product => product.attributes && product.attributes.home);
+
+      if (isTheme) {
+        const productCats = this.products
+          .map(product => product.categories)
+          .filter((item, pos, arr) => item && item.slug && arr.findIndex(c => c && c.slug === item.slug) === pos);
+        const matched = this.allCategories
+          .filter(cat => cat.type === 'Category' && productCats.some(c => c.slug === cat.slug));
+        this.category.categories = (matched.length ? matched : (productCats as Category[]))
+          .slice()
+          .sort((a, b) => (a.weight || 0) - (b.weight || 0));
+      }
 
 
       //
