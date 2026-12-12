@@ -1,25 +1,62 @@
-<div class="selected">
+<div
+  class="selected"
+  [class.header-strong]="isStrongHeader"
+  [class.header-light]="isLightHeader"
+  [class.is-theme]="isThemeMode">
   <ng-content></ng-content>
-  <section>
-    <h2 class="title">
-      {{title}}
-      <div class="kng-chip" [hidden]="boost" (click)="doAction()" >
-        <span class="inlink">{{actionLabel}} ...</span>
-      </div>
-    </h2>
 
+  <section class="swipe-header">
+    <div class="swipe-header__decor" aria-hidden="true" *ngIf="isStrongHeader"></div>
+
+    <p class="swipe-eyebrow" *ngIf="eyebrowLabel">{{ eyebrowLabel }}</p>
+
+    <div class="swipe-header__row">
+      <h2 class="title">{{ title }}</h2>
+      <button
+        type="button"
+        class="swipe-cta swipe-cta--desktop"
+        *ngIf="showAction"
+        (click)="doSearch(action)">
+        <span>{{ actionLabel }}</span>
+        <span class="swipe-cta__arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <p class="swipe-description" *ngIf="descriptionText">{{ descriptionText }}</p>
+
+    <div class="swipe-explore" *ngIf="otherThemes.length">
+      <span class="swipe-explore__label">{{ exploreLabel }}</span>
+      <div class="swipe-explore__pills">
+        <button
+          type="button"
+          class="swipe-pill"
+          *ngFor="let other of otherThemes; trackBy: trackByTheme"
+          (click)="onSelectOtherTheme(other)">
+          {{ other.name }}
+        </button>
+      </div>
+    </div>
   </section>
-  <div class="content" #scrollEl >
-      <div class="kng-layout-card">
-        <kng-product-thumbnail
-          [visibility]="true"
-          [displayVendor]="false"
-          [sku]="section.sku"
-          *ngFor="let section of products;let j=index"
-          class="">
-        </kng-product-thumbnail>
 
-      </div>
+  <div class="content" #scrollEl>
+    <div class="kng-layout-card" [class.theme-grid]="isThemeMode">
+      <kng-product-thumbnail
+        [visibility]="true"
+        [displayVendor]="false"
+        [sku]="section.sku"
+        *ngFor="let section of products; let j=index; trackBy: trackBySku"
+        class="">
+      </kng-product-thumbnail>
+    </div>
+
+    <div class="swipe-footer" *ngIf="showAction">
+      <button
+        type="button"
+        class="swipe-cta swipe-cta--mobile"
+        (click)="doSearch(action)">
+        <span>{{ actionLabel }}</span>
+        <span class="swipe-cta__arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
   </div>
-
 </div>

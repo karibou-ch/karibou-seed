@@ -56,6 +56,7 @@ export class KngHomeComponent implements OnInit, OnDestroy {
   displaySlug: string;
   scrollDirection:number;
   scrollLocked:boolean;
+  selectedHomeTheme: Category | null = null;
   private servicesCacheKey = '';
   private servicesCache: ConfigServiceContent[] = [];
   private themesCacheKey = '';
@@ -461,6 +462,31 @@ export class KngHomeComponent implements OnInit, OnDestroy {
       ? allThemes.filter(c => allowed.includes((c.slug || '').toLowerCase()))
       : allThemes;
     return this.themesCache;
+  }
+
+  get homeThemes(): Category[] {
+    return this.themes
+      .filter((c: any) => c && c.active !== false && c.home !== false)
+      .slice()
+      .sort(this.sortByWeight);
+  }
+
+  get activeHomeTheme(): Category | null {
+    const list = this.homeThemes;
+    if (!list.length) {
+      return null;
+    }
+    if (this.selectedHomeTheme) {
+      const match = list.find(c => (c.slug || c.name) === (this.selectedHomeTheme.slug || this.selectedHomeTheme.name));
+      if (match) {
+        return match;
+      }
+    }
+    return list[0];
+  }
+
+  onSelectHomeTheme(theme: Category) {
+    this.selectedHomeTheme = theme;
   }
 
   trackByThemeSlug(index: number, theme: Category) {
