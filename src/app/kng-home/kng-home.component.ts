@@ -159,7 +159,18 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
+  private syncCategories() {
+    const latest = this.$loader.getLatestCoreData();
+    const categories = latest && latest.categories;
+    if (!categories || categories === this.categories) {
+      return;
+    }
+    this.categories = categories;
+    this.themesCacheKey = '';
+  }
+
   ngOnInit() {
+    this.syncCategories();
     window.scroll(0, 0);
     // this.subscription.add(
     //   this.$route.queryParams.subscribe(query => {
@@ -184,6 +195,7 @@ export class KngHomeComponent implements OnInit, OnDestroy {
 
 
     this.subscription.add(this.$loader.update().subscribe(emit => {
+      this.syncCategories();
       this.isMobile = this.$navigation.isMobileOrTablet();
 
       // emit signal for order

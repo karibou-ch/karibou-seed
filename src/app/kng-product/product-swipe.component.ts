@@ -72,6 +72,12 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   @Input() set products(products: Product[]) {
     const native: HTMLElement = this.$elem.nativeElement;
     this._products = products || [];
+    // A theme comes from the category list. An empty product response must
+    // not remove the seasonal block from the home.
+    if (this.isThemeMode) {
+      native.classList.remove('hide');
+      return;
+    }
     if (!this._products.length || this.hideIfEmpty) {
       native.classList.add('hide');
     } else {
@@ -294,6 +300,9 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (this.isThemeMode) {
+      this.$elem.nativeElement.classList.remove('hide');
+    }
     // themes, header and copy are display-only. homeThemes returns a new
     // array on every check, so reloading on any input refetches forever.
     const queryKeys = ['theme', 'hub', 'boost', 'mailchimp', 'discount', 'pinned', 'limit', 'orderBy', 'config'];
@@ -400,6 +409,9 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   loadProducts(_force?: any) {
     const shippingDay = this.resolveShippingDay();
     if (!shippingDay) {
+      if (this.isThemeMode) {
+        this.$elem.nativeElement.classList.remove('hide');
+      }
       return;
     }
     const when = shippingDay.toISOString();
