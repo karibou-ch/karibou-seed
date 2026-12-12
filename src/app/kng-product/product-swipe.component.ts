@@ -1,24 +1,31 @@
 import {
   Component,
   OnInit,
+  OnDestroy,
+  OnChanges,
   ViewEncapsulation,
   ChangeDetectorRef,
   Input,
+  Output,
+  EventEmitter,
   ElementRef,
-  ViewChildren,
   ViewChild
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 
 import {
+  Category,
   ProductService,
   Product,
   User,
-  Config,
   LoaderService,
   CartService
 } from 'kng2-core';
+import { Subscription } from 'rxjs';
 import { i18n, KngNavigationStateService } from '../common';
+import { ensureProduct } from '../shared/kng-ui-bottom-actions/search-product.util';
+
+export type ProductSwipeHeaderVariant = 'light' | 'strong';
+export type ProductSwipeOrderBy = 'category' | 'date' | 'featured';
 
 @Component({
   selector: 'kng-product-swipe',
@@ -27,13 +34,12 @@ import { i18n, KngNavigationStateService } from '../common';
   encapsulation: ViewEncapsulation.None,
   //changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ProductSwipeComponent implements OnInit {
+export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('scrollEl') $scrollEl: ElementRef<HTMLElement>;
 
-
-
   bgStyle = '/-/resize/200x/';
-  private _products: Product[];
+  private _products: Product[] = [];
+  private loadSub: Subscription;
 
   @Input() user: User;
   @Input() hub: string;
@@ -43,23 +49,28 @@ export class ProductSwipeComponent implements OnInit {
   @Input() discount: boolean;
   @Input() pinned: boolean;
   @Input() boost: boolean;
+  @Input() theme: Category;
+  @Input() themes: Category[] = [];
+  @Input() headerVariant: ProductSwipeHeaderVariant;
+  @Input() eyebrow: string;
+  @Input() description: string;
+  @Input() orderBy: ProductSwipeOrderBy = 'category';
+
+  @Output() themeSelect = new EventEmitter<Category>();
+
   @Input() set products(products: Product[]) {
     const native: HTMLElement = this.$elem.nativeElement;
-    this._products = products;
-    //
-    // hide if empty
-    if (!this._products || this._products.length < 1 || this.hideIfEmpty) {
+    this._products = products || [];
+    if (!this._products.length || this.hideIfEmpty) {
       native.classList.add('hide');
     } else {
       native.classList.remove('hide');
     }
-
   }
-  @Input() set autoload(any) {
+
+  @Input() set autoload(_any: any) {
     this.loadProducts();
   }
-
-
 
   hideIfEmpty: boolean;
   options: any = {
@@ -74,6 +85,9 @@ export class ProductSwipeComponent implements OnInit {
       action_favorites: 'Tous les produits populaires',
       action_discount: 'Toutes les offres du moment',
       action_pinned: 'Tous les épinglés',
+      action_theme: 'Tout voir sur',
+      eyebrow_theme: 'Sélection de saison',
+      explore_also: 'Explorer aussi',
       title_discount: 'Les offres du moment %',
       title_mailchimp: 'Les plus prisés `ღ´',
       title_select: 'Les plus prisés',
@@ -84,13 +98,16 @@ export class ProductSwipeComponent implements OnInit {
       action_favorites: 'All most popular',
       action_discount: 'All current offers',
       action_pinned: 'All pinned',
+      action_theme: 'See all in',
+      eyebrow_theme: 'Seasonal selection',
+      explore_also: 'Also explore',
       title_discount: 'Current offers %',
       title_mailchimp: 'Best sellers `ღ´',
       title_select: 'Best sellers',
       title_pinned: '📌 Pinned',
       title_boost: 'Let’s eat!'
     }
-  }
+  };
 
   constructor(
     private $elem: ElementRef<HTMLElement>,
@@ -101,19 +118,70 @@ export class ProductSwipeComponent implements OnInit {
     private $loader: LoaderService,
     private $cart: CartService
   ) {
-
-    // ✅ SYNCHRONE: Récupération immédiate des données cached
     const { config } = this.$loader.getLatestCoreData();
     this.config = config;
     this.limit = 10;
     this.products = [];
   }
 
-  get action() {
+  get locale(): string {
+    return this.i18n[this.$i18n.locale] ? this.$i18n.locale : 'fr';
+  }
+
+  get isThemeMode(): boolean {
+    return !!this.theme;
+  }
+
+  get isStrongHeader(): boolean {
+    if (this.headerVariant) {
+      return this.headerVariant === 'strong';
+    }
+    return this.isThemeMode;
+  }
+
+  get isLightHeader(): boolean {
+    return !this.isStrongHeader;
+  }
+
+  get eyebrowLabel(): string {
+    if (this.eyebrow) {
+      return this.eyebrow;
+    }
+    return this.theme ? this.i18n[this.locale].eyebrow_theme : '';
+  }
+
+  get descriptionText(): string {
+    const text = this.description || (this.theme && this.theme.description) || '';
+    return text.trim();
+  }
+
+  get exploreLabel(): string {
+    return this.i18n[this.locale].explore_also;
+  }
+
+  get otherThemes(): Category[] {
+    if (!Array.isArray(this.themes) || !this.themes.length) {
+      return [];
+    }
+    const currentKey = this.theme ? (this.theme.slug || this.theme.name) : '';
+    return this.themes
+      .filter((c: any) =>
+        c &&
+        c.type === 'theme' &&
+        c.active !== false &&
+        c.home !== false &&
+        (c.slug || c.name) !== currentKey
+      )
+      .sort((a, b) => (a.weight || 0) - (b.weight || 0));
+  }
+
+  get action(): string {
+    if (this.theme) {
+      return this.theme.name;
+    }
     if (this.mailchimp) {
       return 'favoris';
     }
-
     if (this.discount) {
       return 'discount';
     }
@@ -123,53 +191,61 @@ export class ProductSwipeComponent implements OnInit {
     if (this.boost) {
       return 'boost';
     }
-
     return 'popular';
   }
 
-  get actionLabel() {
+  get actionLabel(): string {
+    if (this.theme) {
+      return `${this.i18n[this.locale].action_theme} ${this.theme.name}`;
+    }
     if (this.discount) {
-      return this.i18n[this.$i18n.locale].action_discount;
+      return this.i18n[this.locale].action_discount;
     }
     if (this.pinned) {
-      return this.i18n[this.$i18n.locale].action_pinned;
+      return this.i18n[this.locale].action_pinned;
     }
-
     if (this.boost) {
-      return this.i18n[this.$i18n.locale].action_boost;
+      return this.i18n[this.locale].action_boost || '';
     }
-    return this.i18n[this.$i18n.locale].action_favorites;
-
+    return this.i18n[this.locale].action_favorites;
   }
 
-  get products() {
+  get showAction(): boolean {
+    return !this.boost && !!this.actionLabel;
+  }
+
+  get products(): Product[] {
     return this._products;
   }
 
-  get firstProduct() {
+  get firstProduct(): Product {
     return this._products[0];
   }
 
-  get title() {
-    if (this.mailchimp) {
-      return this.i18n[this.$i18n.locale].title_mailchimp;
+  get title(): string {
+    if (this.theme) {
+      return this.theme.name;
     }
-
+    if (this.mailchimp) {
+      return this.i18n[this.locale].title_mailchimp;
+    }
     if (this.discount) {
-      return this.i18n[this.$i18n.locale].title_discount;
+      return this.i18n[this.locale].title_discount;
     }
     if (this.pinned) {
-      return this.i18n[this.$i18n.locale].title_pinned;
+      return this.i18n[this.locale].title_pinned;
     }
     if (this.boost) {
-      return this.i18n[this.$i18n.locale].title_boost;
+      return this.i18n[this.locale].title_boost;
     }
-    return this.i18n[this.$i18n.locale].title_select;
+    return this.i18n[this.locale].title_select;
   }
 
   ngOnDestroy() {
+    if (this.loadSub) {
+      this.loadSub.unsubscribe();
+    }
   }
-
 
   ngOnInit() {
   }
@@ -178,69 +254,151 @@ export class ProductSwipeComponent implements OnInit {
     this.loadProducts();
   }
 
-  doSearch(link) {
+  doSearch(link: string) {
+    if (!link) {
+      return;
+    }
     this.$navigation.searchAction(link);
   }
 
-  loadProducts(force?) {
-    if (this.hub) {
-      this.options.hub = this.hub;
+  onSelectOtherTheme(other: Category) {
+    if (!other) {
+      return;
+    }
+    if (this.themeSelect.observers.length > 0) {
+      this.themeSelect.emit(other);
+      return;
+    }
+    this.doSearch(other.name);
+  }
+
+  trackBySku(_index: number, item: Product) {
+    return item && item.sku;
+  }
+
+  trackByTheme(_index: number, item: Category) {
+    return (item && (item.slug || item.name)) || _index;
+  }
+
+  private resolveDivider(): number {
+    const width = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    if (this.isThemeMode) {
+      if (width < 600) {
+        return 4;
+      }
+      if (width < 900) {
+        return 4;
+      }
+      return 6;
+    }
+    return this.$navigation.isMobile() ? 8 : 14;
+  }
+
+  loadProducts(_force?: any) {
+    if (this.loadSub) {
+      this.loadSub.unsubscribe();
     }
 
-    this.options.when = this.$cart.getCurrentShippingDay().toISOString();
-    this.options.swipe = true;
-    //
-    // mailchimp
-    if (this.mailchimp && this.config.shared.mailchimp) {
+    const divider = this.resolveDivider();
+    const when = this.$cart.getCurrentShippingDay().toISOString();
+
+    if (this.theme) {
+      const searchOptions: any = { when };
+      if (this.hub) {
+        searchOptions.hub = this.hub;
+      }
+      this.loadSub = this.$product.search(this.theme.name, searchOptions).subscribe((raw: any) => {
+        if (!Array.isArray(raw)) {
+          this.hideIfEmpty = true;
+          this.products = [];
+          this.$cdr.markForCheck();
+          return;
+        }
+        const list = raw
+          .map((item) => ensureProduct(item, Product))
+          .filter((item) => item && item.sku);
+        this.hideIfEmpty = list.length < 1;
+        // L'API renvoie déjà les produits phares en premier ; on coupe au rang visible
+        // puis on ordonne par catégorie et sous-catégorie.
+        const visible = list.slice(0, divider);
+        this.products = this.applyProductOrder(visible);
+        this.$cdr.markForCheck();
+      });
+      return;
+    }
+
+    const selectOptions: any = {
+      available: true,
+      status: true,
+      when,
+      limit: this.options.limit || 14,
+      swipe: true
+    };
+    if (this.hub) {
+      selectOptions.hub = this.hub;
+    }
+
+    if (this.mailchimp && this.config && this.config.shared && this.config.shared.mailchimp) {
       const mailchimp = this.config.shared.mailchimp[this.hub] || [];
       if (mailchimp.length) {
-        this.options.skus = mailchimp.map(media => media.sku).filter(sku => !!sku);
+        selectOptions.skus = mailchimp.map((media) => media.sku).filter((sku) => !!sku);
       }
-    }
-    //
-    // discount
-    else if (this.discount) {
-      this.options.discount = true;
-      this.options.popular = false;
-    }
-    //
-    // pinned
-    else if (this.pinned) {
-      this.options.pinned = true;
-      delete this.options.popular;
-    }
-    //
-    // boost
-    else if (this.boost) {
-      this.options.boost = true;
-      delete this.options.popular;
-    }
-    // default to popular
-    else {
-      this.options.popular = true;
+    } else if (this.discount) {
+      selectOptions.discount = true;
+      selectOptions.popular = false;
+    } else if (this.pinned) {
+      selectOptions.pinned = true;
+    } else if (this.boost) {
+      selectOptions.boost = true;
+    } else {
+      selectOptions.popular = true;
     }
 
-    const divider = this.$navigation.isMobile() ? 8 : (
-      (window.innerWidth < 1025) ? 14 : 14
-    );
-
-
-    this.$product.select(this.options).subscribe((products: Product[]) => {
-      this.hideIfEmpty = (products.length < 4);
-      this.products = products.sort(this.sortByDate).slice(0, divider);
+    this.options = selectOptions;
+    this.loadSub = this.$product.select(selectOptions).subscribe((products: Product[]) => {
+      const list = Array.isArray(products) ? products : [];
+      this.hideIfEmpty = list.length < 4;
+      const ordered = this.orderBy === 'date'
+        ? list.slice().sort(this.sortByDate)
+        : list.slice();
+      const visible = ordered.slice(0, divider);
+      this.products = this.orderBy === 'category'
+        ? this.applyProductOrder(visible)
+        : visible;
       this.$cdr.markForCheck();
-      // setTimeout(()=>{
-      //   try {
-      //     this.$scrollEl.nativeElement.scrollLeft = 75;
-      //   } catch (e) {}
-      // },100);
     });
   }
 
-  sortByDate(a, b) {
-    return b.updated - a.updated;
+  private applyProductOrder(list: Product[]): Product[] {
+    if (this.orderBy === 'featured') {
+      return list;
+    }
+    if (this.orderBy === 'date') {
+      return list.slice().sort(this.sortByDate);
+    }
+    return list
+      .map((product, index) => ({ product, index }))
+      .sort((a, b) => this.compareByCategoryOrder(a.product, b.product) || (a.index - b.index))
+      .map((entry) => entry.product);
   }
 
+  private compareByCategoryOrder(a: Product, b: Product): number {
+    const catWeightA = a && a.categories && typeof a.categories.weight === 'number' ? a.categories.weight : Number.MAX_SAFE_INTEGER;
+    const catWeightB = b && b.categories && typeof b.categories.weight === 'number' ? b.categories.weight : Number.MAX_SAFE_INTEGER;
+    if (catWeightA !== catWeightB) {
+      return catWeightA - catWeightB;
+    }
 
+    const belongWeightA = a && a.belong && typeof a.belong.weight === 'number' ? a.belong.weight : Number.MAX_SAFE_INTEGER;
+    const belongWeightB = b && b.belong && typeof b.belong.weight === 'number' ? b.belong.weight : Number.MAX_SAFE_INTEGER;
+    if (belongWeightA !== belongWeightB) {
+      return belongWeightA - belongWeightB;
+    }
 
+    return 0;
+  }
+
+  sortByDate(a: any, b: any) {
+    return (b.updated || 0) - (a.updated || 0);
+  }
 }
