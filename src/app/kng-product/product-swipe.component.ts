@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 
 import {
+  CalendarService,
   CartAction,
   Category,
   ProductService,
@@ -44,6 +45,7 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   private loadSub: Subscription;
   private shippingSub: SubscriptionLike;
   private loadedThemeKey = '';
+  private loadedQuery = '';
 
   @Input() user: User;
   @Input() hub: string;
@@ -120,7 +122,8 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     private $product: ProductService,
     private $cdr: ChangeDetectorRef,
     private $loader: LoaderService,
-    private $cart: CartService
+    private $cart: CartService,
+    private $calendar: CalendarService
   ) {
     const { config } = this.$loader.getLatestCoreData();
     this.config = config;
@@ -255,10 +258,13 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnInit() {
-    // Same signal as the catalog list: the calendar emits CART_SHIPPING
-    // without changing swipe inputs.
+    // The cart stores the day during init and emits CART_LOADED, not
+    // CART_SHIPPING. The calendar emits CART_SHIPPING later.
     this.shippingSub = this.$cart.subscribe((state) => {
-      if (!state || state.action !== CartAction.CART_SHIPPING) {
+      if (!state) {
+        return;
+      }
+      if (state.action !== CartAction.CART_SHIPPING && state.action !== CartAction.CART_LOADED) {
         return;
       }
       this.loadProducts();
@@ -314,12 +320,33 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     return this.$navigation.isMobile() ? 8 : 14;
   }
 
+  private resolveShippingDay(): Date | null {
+    const fromCart = this.$cart.getCurrentShippingDay();
+    if (this.isUsableDay(fromCart)) {
+      return fromCart;
+    }
+    const hub = this.config && this.config.shared && this.config.shared.hub;
+    const fromCalendar = this.$calendar.nextShippingDay(hub, this.user);
+    return this.isUsableDay(fromCalendar) ? fromCalendar : null;
+  }
+
+  private isUsableDay(day: Date): boolean {
+    return !!day && !isNaN(day.getTime());
+  }
+
   loadProducts(_force?: any) {
-    const shippingDay = this.$cart.getCurrentShippingDay();
+    const shippingDay = this.resolveShippingDay();
     if (!shippingDay) {
       return;
     }
     const when = shippingDay.toISOString();
+    const themeKey = this.theme ? (this.theme.slug || this.theme.name || '') : '';
+    const mode = this.mailchimp ? 'mail' : this.discount ? 'discount' : this.pinned ? 'pinned' : this.boost ? 'boost' : 'popular';
+    const query = [when, themeKey, this.hub || '', this.orderBy || '', mode].join('|');
+    if (query === this.loadedQuery) {
+      return;
+    }
+    this.loadedQuery = query;
 
     if (this.loadSub) {
       this.loadSub.unsubscribe();
@@ -356,6 +383,7 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
         this.products = this.applyProductOrder(visible);
         this.$cdr.markForCheck();
       }, () => {
+        this.loadedQuery = '';
         this._products = [];
         this.$cdr.markForCheck();
       });
