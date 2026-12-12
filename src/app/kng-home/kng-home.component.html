@@ -87,10 +87,6 @@
   [themes]="homeThemes"
   (themeSelect)="onSelectHomeTheme($event)">
 </kng-product-swipe>
-<kng-product-swipe *ngFor="let t of themes; trackBy: trackByThemeSlug" [user]="user" [theme]="t" [hub]="store">
-</kng-product-swipe>
-
-
 
 <!-- MOBILE SEARCH  -->
 <kng-search class="home" [hidden]="isMinimal" [themes]="themes" [class.active]="availableSearch"></kng-search>
