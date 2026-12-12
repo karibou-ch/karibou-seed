@@ -172,14 +172,25 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   private pinnedText(field: 'title' | 'subtitle'): string {
     const { config } = this.$loader.getLatestCoreData();
     const pageOptions = config && config.shared && config.shared.hub && config.shared.hub.pageOptions;
-    const home = pageOptions && pageOptions.home;
-    const pinned = home && home.pinned;
-    const value = pinned && pinned[field];
+    if (!pageOptions) {
+      return '';
+    }
+    const home = pageOptions.home;
+    const current = home && home.pinned && typeof home.pinned === 'object' ? home.pinned : null;
+    // Hubs saved before home.pinned keep the copy on pageOptions.pinned.
+    const legacy = pageOptions.pinned && typeof pageOptions.pinned === 'object' ? pageOptions.pinned : null;
+    return this.localizedPinned(current && current[field]) || this.localizedPinned(legacy && legacy[field]);
+  }
+
+  private localizedPinned(value: any): string {
     if (!value) {
       return '';
     }
     if (typeof value === 'string') {
       return value.trim();
+    }
+    if (typeof value !== 'object') {
+      return '';
     }
     return String(value[this.locale] || value.fr || '').trim();
   }
