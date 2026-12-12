@@ -48,15 +48,15 @@
         class="">
       </kng-product-thumbnail>
     </div>
+  </div>
 
-    <div class="swipe-footer" *ngIf="showAction">
-      <button
-        type="button"
-        class="swipe-cta swipe-cta--mobile"
-        (click)="doSearch(action)">
-        <span>{{ actionLabel }}</span>
-        <span class="swipe-cta__arrow" aria-hidden="true">→</span>
-      </button>
-    </div>
+  <div class="swipe-footer" *ngIf="showAction">
+    <button
+      type="button"
+      class="swipe-cta swipe-cta--mobile"
+      (click)="doSearch(action)">
+      <span>{{ actionLabel }}</span>
+      <span class="swipe-cta__arrow" aria-hidden="true">→</span>
+    </button>
   </div>
 </div>

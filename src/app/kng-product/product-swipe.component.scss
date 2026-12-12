@@ -163,7 +163,8 @@ kng-product-swipe {
 
       @media (max-width: 599px) {
         display: block;
-        margin-top: 1rem;
+        padding: 0 16px 16px;
+        background-color: var(--kng-swipe-surface);
       }
     }
 
@@ -308,27 +309,36 @@ kng-product-swipe {
     &.header-light {
       section.swipe-header {
         background-color: var(--mdc-theme-appbar);
-        color: var(--kng-swipe-header);
+        color: var(--mdc-theme-appbar-text);
       }
 
       h2.title,
       .swipe-eyebrow,
       .swipe-explore__label {
-        color: var(--kng-swipe-header);
+        color: var(--mdc-theme-appbar-text);
       }
 
       .swipe-description {
-        color: var(--kng-swipe-header);
+        color: var(--mdc-theme-appbar-text);
 
         @supports (color: color-mix(in srgb, white, black)) {
-          color: color-mix(in srgb, var(--kng-swipe-header) 72%, transparent);
+          color: color-mix(in srgb, var(--mdc-theme-appbar-text) 72%, transparent);
+        }
+      }
+
+      .swipe-pill {
+        color: var(--mdc-theme-appbar-text);
+        border-color: var(--mdc-theme-appbar-text);
+
+        @supports (color: color-mix(in srgb, white, black)) {
+          border-color: color-mix(in srgb, var(--mdc-theme-appbar-text) 28%, transparent);
         }
       }
 
       .swipe-cta {
         border-color: transparent;
-        background-color: var(--kng-swipe-header);
-        color: var(--kng-swipe-on-header);
+        background-color: var(--mdc-theme-appbar-text);
+        color: var(--mdc-theme-appbar);
 
         &:hover {
           background-color: var(--mdc-theme-primary);
