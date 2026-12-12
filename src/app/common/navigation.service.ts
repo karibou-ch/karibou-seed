@@ -96,19 +96,95 @@ export class KngNavigationStateService  {
   }
 
   private appbarContrastText(color: string): string {
-    const match = (color || '').trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
-    if (!match) {
-      return '#FFFFFF';
+    const rgb = this.readAppbarRgb(color);
+    if (!rgb) {
+      return '#233d30';
     }
-    let hex = match[1];
-    if (hex.length === 3) {
-      hex = hex.split('').map(ch => ch + ch).join('');
-    }
-    const r = parseInt(hex.slice(0, 2), 16);
-    const g = parseInt(hex.slice(2, 4), 16);
-    const b = parseInt(hex.slice(4, 6), 16);
-    const luminance = (r * 299 + g * 587 + b * 114) / 1000;
+    const luminance = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
     return luminance > 160 ? '#233d30' : '#FFFFFF';
+  }
+
+  private readAppbarRgb(color: string): { r: number; g: number; b: number } | null {
+    const value = (color || '').trim();
+    return this.parseAppbarColor(value) || this.sampleAppbarColor(value);
+  }
+
+  private parseAppbarColor(color: string): { r: number; g: number; b: number } | null {
+    const hex = color.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+    if (hex) {
+      let h = hex[1];
+      if (h.length <= 4) {
+        h = h.split('').map(ch => ch + ch).join('');
+      }
+      return this.compositeOnWhite(
+        parseInt(h.slice(0, 2), 16),
+        parseInt(h.slice(2, 4), 16),
+        parseInt(h.slice(4, 6), 16),
+        h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1
+      );
+    }
+    const fn = color.match(/^rgba?\(\s*([0-9.]+%?)\s*[, ]\s*([0-9.]+%?)\s*[, ]\s*([0-9.]+%?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i);
+    if (!fn) {
+      return null;
+    }
+    const r = this.cssChannel(fn[1]);
+    const g = this.cssChannel(fn[2]);
+    const b = this.cssChannel(fn[3]);
+    const a = fn[4] == null ? 1 : this.cssAlpha(fn[4]);
+    if (r == null || g == null || b == null || a == null) {
+      return null;
+    }
+    return this.compositeOnWhite(r, g, b, a);
+  }
+
+  private cssChannel(raw: string): number | null {
+    if (raw.endsWith('%')) {
+      const pct = parseFloat(raw);
+      return Number.isFinite(pct) ? Math.round(Math.min(100, Math.max(0, pct)) * 2.55) : null;
+    }
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? Math.round(Math.min(255, Math.max(0, n))) : null;
+  }
+
+  private cssAlpha(raw: string): number | null {
+    if (raw.endsWith('%')) {
+      const pct = parseFloat(raw);
+      return Number.isFinite(pct) ? Math.min(1, Math.max(0, pct / 100)) : null;
+    }
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : null;
+  }
+
+  private compositeOnWhite(r: number, g: number, b: number, a: number): { r: number; g: number; b: number } {
+    return {
+      r: Math.round(r * a + 255 * (1 - a)),
+      g: Math.round(g * a + 255 * (1 - a)),
+      b: Math.round(b * a + 255 * (1 - a))
+    };
+  }
+
+  private sampleAppbarColor(color: string): { r: number; g: number; b: number } | null {
+    if (!color || typeof document === 'undefined') {
+      return null;
+    }
+    const probe = document.createElement('span');
+    probe.style.color = color;
+    if (!probe.style.color) {
+      return null;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return null;
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 1, 1);
+    ctx.fillStyle = probe.style.color;
+    ctx.fillRect(0, 0, 1, 1);
+    const pixel = ctx.getImageData(0, 0, 1, 1).data;
+    return { r: pixel[0], g: pixel[1], b: pixel[2] };
   }
 
   //
