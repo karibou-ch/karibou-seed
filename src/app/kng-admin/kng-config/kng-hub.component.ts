@@ -117,7 +117,6 @@ export class KngHUBComponent implements OnInit, OnDestroy {
       this.initHub(hub);
       Object.assign(this.currentHub, hub);
       this.ensurePageOptions(this.currentHub);
-      this.ensureHomePinned(this.currentHub);
     }, (err) => this.$snack.open(err.error, 'OK'));
 
     this.$hub.list().subscribe(hubs => {
@@ -167,16 +166,9 @@ export class KngHUBComponent implements OnInit, OnDestroy {
       title: text(pinned.title),
       subtitle: text(pinned.subtitle)
     };
-  }
-
-  ensureHomePinned(hub) {
-    if (!hub) {
-      return;
-    }
-    hub.home = hub.home || {};
-    const pinned = hub.home.pinned || {};
-    hub.home.pinned = Object.assign({}, pinned, {
-      active: pinned.active !== false
+    const home = hub.pageOptions.home || {};
+    hub.pageOptions.home = Object.assign({}, home, {
+      pinned: home.pinned !== false
     });
   }
 
@@ -254,7 +246,7 @@ export class KngHUBComponent implements OnInit, OnDestroy {
         this.$snack.open(this.$i18n.label().save_ok, 'OK');
         Object.assign(this.config.shared.hub,hub);
         Object.assign(this.currentHub,hub);
-        this.ensureHomePinned(this.currentHub);
+        this.ensurePageOptions(this.currentHub);
         }, (err) => this.$snack.open(err.error, 'OK'),
       () => this.isLoading = false
     );
