@@ -4,6 +4,7 @@ import {
   OnDestroy,
   OnChanges,
   SimpleChanges,
+  HostListener,
   ViewEncapsulation,
   ChangeDetectorRef,
   Input,
@@ -41,6 +42,8 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
 
   bgStyle = '/-/resize/200x/';
   private _products: Product[] = [];
+  private themeSource: Product[] = [];
+  private visibleCount = 0;
   private loadSub: Subscription;
 
   @Input() user: User;
@@ -61,13 +64,8 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   @Output() themeSelect = new EventEmitter<Category>();
 
   @Input() set products(products: Product[]) {
-    const native: HTMLElement = this.$elem.nativeElement;
     this._products = products || [];
-    if (!this._products.length || this.hideIfEmpty) {
-      native.classList.add('hide');
-    } else {
-      native.classList.remove('hide');
-    }
+    this.syncVisibility();
   }
 
   @Input() set autoload(_any: any) {
@@ -156,7 +154,7 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
 
   get descriptionText(): string {
     const text = this.description || (this.theme && this.theme.description) || '';
-    return text.trim();
+    return String(text).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
   get exploreLabel(): string {
@@ -314,34 +312,61 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     return this.$navigation.isMobile() ? 8 : 14;
   }
 
+  @HostListener('window:resize')
+  onViewportResize() {
+    if (!this.isThemeMode || !this.themeSource.length) {
+      return;
+    }
+    const divider = this.resolveDivider();
+    if (divider === this.visibleCount) {
+      return;
+    }
+    this.publishThemeProducts();
+  }
+
   loadProducts(_force?: any) {
     if (this.loadSub) {
       this.loadSub.unsubscribe();
     }
 
     const divider = this.resolveDivider();
-    const when = this.$cart.getCurrentShippingDay().toISOString();
+    const shippingDay = this.$cart.getCurrentShippingDay();
+    const when = shippingDay && shippingDay.toISOString ? shippingDay.toISOString() : undefined;
 
     if (this.theme) {
-      const searchOptions: any = { when };
-      if (this.hub) {
-        searchOptions.hub = this.hub;
+      // Le titre change tout de suite : on retire les cartes du thème précédent
+      // sans masquer l'en-tête ni les autres thèmes.
+      this.themeSource = [];
+      this.visibleCount = 0;
+      this.hideIfEmpty = false;
+      this.products = [];
+      this.$elem.nativeElement.classList.remove('hide');
+
+      const selectOptions: any = {
+        available: true,
+        status: true,
+        theme: this.theme.slug || this.theme.name
+      };
+      if (when) {
+        selectOptions.when = when;
       }
-      this.loadSub = this.$product.search(this.theme.name, searchOptions).subscribe((raw: any) => {
-        if (!Array.isArray(raw)) {
-          this.hideIfEmpty = true;
-          this.products = [];
-          this.$cdr.markForCheck();
-          return;
-        }
-        const list = raw
+      if (this.hub) {
+        selectOptions.hub = this.hub;
+      }
+      this.loadSub = this.$product.select(selectOptions).subscribe((raw: any) => {
+        const list = (Array.isArray(raw) ? raw : [])
           .map((item) => ensureProduct(item, Product))
           .filter((item) => item && item.sku);
+        // L'API renvoie déjà les phares en premier. On garde cet ordre pour la coupe,
+        // puis on trie seulement les cartes visibles.
+        this.themeSource = list;
         this.hideIfEmpty = list.length < 1;
-        // L'API renvoie déjà les produits phares en premier ; on coupe au rang visible
-        // puis on ordonne par catégorie et sous-catégorie.
-        const visible = list.slice(0, divider);
-        this.products = this.applyProductOrder(visible);
+        this.publishThemeProducts();
+        this.$cdr.markForCheck();
+      }, () => {
+        this.themeSource = [];
+        this.hideIfEmpty = true;
+        this.products = [];
         this.$cdr.markForCheck();
       });
       return;
@@ -350,10 +375,12 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     const selectOptions: any = {
       available: true,
       status: true,
-      when,
       limit: this.options.limit || 14,
       swipe: true
     };
+    if (when) {
+      selectOptions.when = when;
+    }
     if (this.hub) {
       selectOptions.hub = this.hub;
     }
@@ -381,6 +408,25 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       this.products = list.slice().sort(this.sortByDate).slice(0, divider);
       this.$cdr.markForCheck();
     });
+  }
+
+  private publishThemeProducts() {
+    this.visibleCount = this.resolveDivider();
+    const visible = this.themeSource.slice(0, this.visibleCount);
+    this.products = this.applyProductOrder(visible);
+  }
+
+  private syncVisibility() {
+    const native = this.$elem.nativeElement;
+    if (this.isThemeMode) {
+      native.classList.remove('hide');
+      return;
+    }
+    if (!this._products.length || this.hideIfEmpty) {
+      native.classList.add('hide');
+    } else {
+      native.classList.remove('hide');
+    }
   }
 
   private openTheme(theme: Category) {
