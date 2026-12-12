@@ -167,6 +167,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     }
     this.categories = categories;
     this.themesCacheKey = '';
+    // sortedCategories returns this cache while it is non-empty.
+    this.cached.categories = [];
   }
 
   ngOnInit() {
