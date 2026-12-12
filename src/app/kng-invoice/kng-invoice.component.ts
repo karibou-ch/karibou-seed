@@ -3,6 +3,18 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Order, OrderCustomerInvoices, OrderService } from 'kng2-core';
 import { i18n } from 'src/app/common';
 
+function filenameFromDisposition(disposition: string | null): string {
+  const encoded = disposition && /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+  if(encoded) {
+    return decodeURIComponent(encoded[1]);
+  }
+  const plain = disposition && /filename="([^"]+)"/i.exec(disposition);
+  if(plain) {
+    return plain[1];
+  }
+  return 'invoice.pdf';
+}
+
 
 
 @Component({
@@ -138,12 +150,14 @@ export class KngInvoiceComponent implements OnInit {
   }
 
   onDownloadPDF(){
-    this.$order.customerInvoicePdf(this.invoice.year, this.invoice.month).subscribe((blob) => {
-      const url = window.URL.createObjectURL(blob);
+    this.$order.customerInvoicePdf(this.invoice.year, this.invoice.month).subscribe((response) => {
+      if(!response.body) {
+        return;
+      }
+      const url = window.URL.createObjectURL(response.body);
       const link = document.createElement('a');
-      const month = ('0' + this.invoice.month).slice(-2);
       link.href = url;
-      link.download = 'karibou-invoice-' + this.invoice.year + '-' + month + '.pdf';
+      link.download = filenameFromDisposition(response.headers.get('Content-Disposition'));
       link.click();
       window.URL.revokeObjectURL(url);
     },(status)=> {
