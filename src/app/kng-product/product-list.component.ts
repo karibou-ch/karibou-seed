@@ -613,13 +613,28 @@ export class ProductListComponent implements OnInit {
       this.selections = this.products.filter(product => product.attributes && product.attributes.home);
 
       if (isTheme) {
-        const productCats = this.products
-          .map(product => product.categories)
-          .filter((item, pos, arr) => item && item.slug && arr.findIndex(c => c && c.slug === item.slug) === pos);
-        const matched = this.allCategories
-          .filter(cat => cat.type === 'Category' && productCats.some(c => c.slug === cat.slug));
-        this.category.categories = (matched.length ? matched : (productCats as Category[]))
-          .slice()
+        // Sections are keyed by product.categories.name. A catalog Category
+        // that is inactive, only partly matched, or named differently drops
+        // those products. Keep every product category, as an active Category.
+        const sections = new Map<string, Category>();
+        this.products.forEach(product => {
+          const cat = product.categories;
+          if (!cat || !cat.name || sections.has(cat.name)) {
+            return;
+          }
+          const catalog = this.allCategories.find(item =>
+            item.type === 'Category' && item.slug && cat.slug && item.slug === cat.slug
+          );
+          sections.set(cat.name, new Category({
+            name: cat.name,
+            slug: cat.slug || cat.name,
+            weight: (catalog && typeof catalog.weight === 'number') ? catalog.weight : (cat.weight || 0),
+            active: true,
+            type: 'Category',
+            description: (catalog && catalog.description) || ''
+          }));
+        });
+        this.category.categories = Array.from(sections.values())
           .sort((a, b) => (a.weight || 0) - (b.weight || 0));
       }
 
