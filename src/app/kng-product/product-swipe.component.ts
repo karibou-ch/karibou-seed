@@ -169,7 +169,27 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     return this.theme ? this.i18n[this.locale].eyebrow_theme : '';
   }
 
+  private pinnedText(field: 'title' | 'subtitle'): string {
+    const { config } = this.$loader.getLatestCoreData();
+    const pinned = config && config.shared && config.shared.hub
+      && config.shared.hub.pageOptions && config.shared.hub.pageOptions.pinned;
+    const value = pinned && pinned[field];
+    if (!value) {
+      return '';
+    }
+    if (typeof value === 'string') {
+      return value.trim();
+    }
+    return String(value[this.locale] || value.fr || '').trim();
+  }
+
   get descriptionText(): string {
+    if (this.boost) {
+      const subtitle = this.pinnedText('subtitle');
+      if (subtitle) {
+        return subtitle;
+      }
+    }
     const text = this.description || (this.theme && this.theme.description) || '';
     return text.trim();
   }
@@ -256,7 +276,7 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       return this.i18n[this.locale].title_pinned;
     }
     if (this.boost) {
-      return this.i18n[this.locale].title_boost;
+      return this.pinnedText('title') || this.i18n[this.locale].title_boost;
     }
     return this.i18n[this.locale].title_select;
   }

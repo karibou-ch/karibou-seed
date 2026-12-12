@@ -54,6 +54,14 @@ body{
   // Couleur principale: boutons, etats actifs et surfaces fortes.
   --mdc-theme-primary: #1f513b;
 
+  // Swipe. Modifier ici, puis recharger la home.
+  // --kng-swipe-surface : fond de la carte
+  // --kng-swipe-header : fond du bandeau strong, et couleur du texte en light
+  // --kng-swipe-on-header : texte posé sur le bandeau strong
+  --kng-swipe-surface: color-mix(in srgb, var(--mdc-theme-primary) 4%, #fbf8f3);
+  --kng-swipe-header: color-mix(in srgb, var(--mdc-theme-primary) 58%, #160c0f);
+  --kng-swipe-on-header: #ffffff;
+
   // Texte pose sur une surface primary.
   --mdc-theme-primary-text: #FFFFFF;
   // Texte principal sur le fond global de l'application.

@@ -287,10 +287,6 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return this.$navigation.isLocked();
   }
 
-  get isThemas() {
-    return this.hubPageOptions.themas;
-  }
-
   get isMinimal() {
     return this.hubPageOptions.minimal;
   }
@@ -461,7 +457,7 @@ export class KngHomeComponent implements OnInit, OnDestroy {
   }
 
   get themes(): Category[] {
-    if (!this.categories || !this.hubPageOptions.themas) {
+    if (!this.categories) {
       return [];
     }
     const raw = String(this.hubPageOptions.themesFilter || '');

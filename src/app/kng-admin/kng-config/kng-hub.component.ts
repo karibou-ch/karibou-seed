@@ -116,6 +116,7 @@ export class KngHUBComponent implements OnInit, OnDestroy {
     this.$hub.get(hubSlug).subscribe(hub => {
       this.initHub(hub);
       Object.assign(this.currentHub, hub);
+      this.ensurePageOptions(this.currentHub);
     }, (err) => this.$snack.open(err.error, 'OK'));
 
     this.$hub.list().subscribe(hubs => {
@@ -142,6 +143,22 @@ export class KngHUBComponent implements OnInit, OnDestroy {
     });
   }
 
+
+  ensurePageOptions(hub) {
+    if (!hub) {
+      return;
+    }
+    hub.pageOptions = hub.pageOptions || {};
+    if (hub.pageOptions.themesFilter == null) {
+      hub.pageOptions.themesFilter = '';
+    }
+    const pinned = hub.pageOptions.pinned || {};
+    const text = (value) => (value && typeof value === 'object') ? value : { fr: '', en: '' };
+    hub.pageOptions.pinned = {
+      title: text(pinned.title),
+      subtitle: text(pinned.subtitle)
+    };
+  }
 
   initHub(hub) {
     this.currentHub = {} as Hub;

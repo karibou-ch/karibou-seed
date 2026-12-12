@@ -78,7 +78,7 @@
 
 <!-- SÉLECTION DE SAISON (V1 · Option B) -->
 <kng-product-swipe
-  *ngIf="isThemas && !isMinimal && activeHomeTheme as t"
+  *ngIf="!isMinimal && activeHomeTheme as t"
   class="theme"
   headerVariant="strong"
   [user]="user"

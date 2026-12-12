@@ -5,6 +5,7 @@ kng-product-swipe {
   margin: 1.25rem auto;
   border-bottom: 0.0625rem solid var(--mdc-theme-primary-light);
   padding: 1rem;
+  background: var(--kng-swipe-surface);
 
   @media (max-width: 599px) {
     width: calc(100% - 2rem) !important;
@@ -40,7 +41,17 @@ kng-product-swipe {
       width: 100%;
       box-sizing: border-box;
       text-align: left;
-      margin-bottom: 1.25rem;
+      margin-bottom: 0;
+      padding: 24px 28px;
+      overflow: hidden;
+
+      @media (min-width: 600px) and (max-width: 899px) {
+        padding: 20px;
+      }
+
+      @media (max-width: 599px) {
+        padding: 16px;
+      }
     }
 
     .swipe-eyebrow {
@@ -243,6 +254,15 @@ kng-product-swipe {
     // -----------------------------------------------------------------------
     // Variante Header Fort (Option B — Sélection de saison)
     // -----------------------------------------------------------------------
+    &.header-light {
+      h2.title,
+      .swipe-eyebrow,
+      .swipe-description,
+      .swipe-explore__label {
+        color: var(--kng-swipe-header);
+      }
+    }
+
     &.header-strong {
       border-radius: 18px;
       overflow: hidden;
@@ -257,31 +277,8 @@ kng-product-swipe {
       }
 
       section.swipe-header {
-        margin-bottom: 0;
-        padding: 24px 28px;
-        overflow: hidden;
-        background-color: var(--mdc-theme-primary);
-        color: #ffffff;
-
-        @supports (color: color-mix(in srgb, white, black)) {
-          background-color: color-mix(in srgb, var(--mdc-theme-primary) 58%, #160c0f);
-        }
-
-        @media (prefers-color-scheme: dark) {
-          background-color: var(--mdc-theme-primary);
-
-          @supports (color: color-mix(in srgb, white, black)) {
-            background-color: color-mix(in srgb, var(--mdc-theme-primary) 42%, #0e0a0c);
-          }
-        }
-
-        @media (min-width: 600px) and (max-width: 899px) {
-          padding: 20px;
-        }
-
-        @media (max-width: 599px) {
-          padding: 16px;
-        }
+        background-color: var(--kng-swipe-header);
+        color: var(--kng-swipe-on-header);
       }
 
       .swipe-header__decor {
@@ -310,7 +307,7 @@ kng-product-swipe {
       }
 
       h2.title {
-        color: #ffffff;
+        color: var(--kng-swipe-on-header);
         font-weight: 700;
         font-size: 2.25rem;
 
@@ -381,11 +378,7 @@ kng-product-swipe {
       div.content {
         margin-bottom: 0;
         padding: 20px 28px 24px;
-        background-color: var(--mdc-theme-background-container);
-
-        @supports (color: color-mix(in srgb, white, black)) {
-          background-color: color-mix(in srgb, var(--mdc-theme-primary) 4%, #fbf8f3);
-        }
+        background-color: var(--kng-swipe-surface);
 
         @media (prefers-color-scheme: dark) {
           background-color: var(--mdc-theme-secondary-dark);
