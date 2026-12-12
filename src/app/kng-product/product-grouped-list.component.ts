@@ -396,6 +396,23 @@ export class ProductGroupedListComponent implements OnInit {
       this.categoryMiddle = 1;
     }
 
+    // A product without a subcategory is grouped under its category name.
+    // That name is not one of the child sections, so add it or the product
+    // never renders.
+    cats.forEach(name => {
+      if (this.categories.some(cat => cat.name === name)) {
+        return;
+      }
+      this.categories.push({
+        name,
+        slug: name,
+        description: '',
+        active: true,
+        group: 'default',
+        child: !!this.isChildCategory,
+        weight: 100000
+      });
+    });
     this.categories = this.categories.filter(cat => cats.indexOf(cat.name) > -1).sort(this.sortByWeight);
 
 
@@ -477,9 +494,11 @@ export class ProductGroupedListComponent implements OnInit {
   }
 
   sortProductsByTitle(a, b) {
-    const category = a.belong.weight-b.belong.weight;
+    const weightA = (a.belong && a.belong.weight) || 0;
+    const weightB = (b.belong && b.belong.weight) || 0;
+    const category = weightA - weightB;
     if (category !== 0) return category;
-    return (a.belong.weight+a.title).localeCompare(b.belong.weight+b.title);
+    return (weightA + (a.title || '')).localeCompare(weightB + (b.title || ''));
   }
 
   //
@@ -490,7 +509,7 @@ export class ProductGroupedListComponent implements OnInit {
     const vendor = a.vendor.urlpath.localeCompare(b.vendor.urlpath);
     if (vendor !== 0) return vendor;
     // sort : Cat
-    const category = a.belong.weight-b.belong.weight;
+    const category = ((a.belong && a.belong.weight) || 0) - ((b.belong && b.belong.weight) || 0);
     if (category !== 0) return category;
     // sort : Title
     return (a.title).localeCompare(b.title);

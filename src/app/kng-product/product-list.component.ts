@@ -637,15 +637,23 @@ export class ProductListComponent implements OnInit {
             weightByName.set(child.name, child.weight || 0);
           }
         });
+        let maxChildWeight = 0;
+        weightByName.forEach(weight => {
+          if (weight > maxChildWeight) {
+            maxChildWeight = weight;
+          }
+        });
         const chips = new Map<string, number>();
         this.products.forEach(product => {
           const name = (product.belong && product.belong.name) || (product.categories && product.categories.name);
           if (!name || chips.has(name)) {
             return;
           }
+          // Child weights and category weights are different scales.
+          // Unlisted sections stay after every configured child.
           const weight = weightByName.has(name)
             ? weightByName.get(name)
-            : ((product.categories && product.categories.weight) || 0);
+            : maxChildWeight + 1 + ((product.categories && product.categories.weight) || 0);
           chips.set(name, weight);
         });
         this.themeSectionChips = Array.from(chips.entries())
