@@ -144,6 +144,9 @@
   <kng-config-input clazz="config" label="Filtre des thèmes (slugs, séparés par des virgules)" name="pageOptions.themesFilter" format="text"
                     [(ngModel)]="$any(currentHub.pageOptions).themesFilter"></kng-config-input>
 
+  <kng-config-input clazz="config" label="À table, actif" name="home.pinned.active" format="checkbox"
+                    [(ngModel)]="currentHub.home.pinned.active"></kng-config-input>
+
   <kng-config-input clazz="config" label="À table, titre" name="pageOptions.pinned.title" format="text"
                     [(ngModel)]="$any(currentHub.pageOptions).pinned.title[$i18n.locale]"></kng-config-input>
 

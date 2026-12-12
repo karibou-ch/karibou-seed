@@ -73,7 +73,7 @@
 <!-- SELECTION -->
 <!-- <kng-product-swipe [user]="user" [hidden]="sortedCategories.length<5" mailchimp="true" [hub]="store" ></kng-product-swipe> -->
 <!-- PINNED (isMinimal for b2b-school)-->
-<kng-product-swipe class="boost theme-gradient" headerVariant="light" [user]="user" [boost]="true" [hub]="store">
+<kng-product-swipe *ngIf="pinnedHomeActive" class="boost theme-gradient" headerVariant="light" [user]="user" [boost]="pinnedHomeActive" [hub]="store">
 </kng-product-swipe>
 
 <!-- SÉLECTION DE SAISON (V1 · Option B) -->
