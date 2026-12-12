@@ -239,21 +239,13 @@ kng-product-swipe {
     // -----------------------------------------------------------------------
     div.content {
       margin-bottom: 0;
-      padding: 20px 28px 24px;
+      padding: 0;
       overflow: hidden;
       overflow-x: auto;
-      background-color: var(--kng-swipe-surface);
+      background-color: transparent;
 
       &::-webkit-scrollbar {
         display: none;
-      }
-
-      @media (min-width: 600px) and (max-width: 899px) {
-        padding: 20px;
-      }
-
-      @media (max-width: 599px) {
-        padding: 16px;
       }
     }
 
@@ -382,6 +374,15 @@ kng-product-swipe {
 
       div.content {
         background-color: var(--kng-swipe-surface);
+        padding: 20px 28px 24px;
+
+        @media (min-width: 600px) and (max-width: 899px) {
+          padding: 20px;
+        }
+
+        @media (max-width: 599px) {
+          padding: 16px;
+        }
       }
 
       .kng-layout-card.theme-grid {
