@@ -3,6 +3,7 @@ import {
   OnInit,
   OnDestroy,
   OnChanges,
+  SimpleChanges,
   ViewEncapsulation,
   ChangeDetectorRef,
   Input,
@@ -13,6 +14,7 @@ import {
 } from '@angular/core';
 
 import {
+  CartAction,
   Category,
   ProductService,
   Product,
@@ -20,7 +22,7 @@ import {
   LoaderService,
   CartService
 } from 'kng2-core';
-import { Subscription } from 'rxjs';
+import { Subscription, SubscriptionLike } from 'rxjs';
 import { i18n, KngNavigationStateService } from '../common';
 import { ensureProduct } from '../shared/kng-ui-bottom-actions/search-product.util';
 
@@ -40,6 +42,8 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   bgStyle = '/-/resize/200x/';
   private _products: Product[] = [];
   private loadSub: Subscription;
+  private shippingSub: SubscriptionLike;
+  private loadedThemeKey = '';
 
   @Input() user: User;
   @Input() hub: string;
@@ -245,13 +249,29 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     if (this.loadSub) {
       this.loadSub.unsubscribe();
     }
+    if (this.shippingSub) {
+      this.shippingSub.unsubscribe();
+    }
   }
 
   ngOnInit() {
+    // Same signal as the catalog list: the calendar emits CART_SHIPPING
+    // without changing swipe inputs.
+    this.shippingSub = this.$cart.subscribe((state) => {
+      if (!state || state.action !== CartAction.CART_SHIPPING) {
+        return;
+      }
+      this.loadProducts();
+    });
   }
 
-  ngOnChanges() {
-    this.loadProducts();
+  ngOnChanges(changes: SimpleChanges) {
+    // themes, header and copy are display-only. homeThemes returns a new
+    // array on every check, so reloading on any input refetches forever.
+    const queryKeys = ['theme', 'hub', 'boost', 'mailchimp', 'discount', 'pinned', 'limit', 'orderBy', 'config'];
+    if (queryKeys.some((key) => !!changes[key])) {
+      this.loadProducts();
+    }
   }
 
   doSearch(link: string) {
@@ -295,14 +315,26 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadProducts(_force?: any) {
+    const shippingDay = this.$cart.getCurrentShippingDay();
+    if (!shippingDay) {
+      return;
+    }
+    const when = shippingDay.toISOString();
+
     if (this.loadSub) {
       this.loadSub.unsubscribe();
     }
 
     const divider = this.resolveDivider();
-    const when = this.$cart.getCurrentShippingDay().toISOString();
 
     if (this.theme) {
+      const nextKey = this.theme.slug || this.theme.name || '';
+      if (nextKey !== this.loadedThemeKey) {
+        this.loadedThemeKey = nextKey;
+        // Keep the header. The products setter would hide the whole block.
+        this._products = [];
+        this.$cdr.markForCheck();
+      }
       const searchOptions: any = { when };
       if (this.hub) {
         searchOptions.hub = this.hub;
@@ -322,6 +354,9 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
         // puis on ordonne par catégorie et sous-catégorie.
         const visible = list.slice(0, divider);
         this.products = this.applyProductOrder(visible);
+        this.$cdr.markForCheck();
+      }, () => {
+        this._products = [];
         this.$cdr.markForCheck();
       });
       return;
