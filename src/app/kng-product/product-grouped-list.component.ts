@@ -396,23 +396,26 @@ export class ProductGroupedListComponent implements OnInit {
       this.categoryMiddle = 1;
     }
 
-    // A product without a subcategory is grouped under its category name.
-    // That name is not one of the child sections, so add it or the product
-    // never renders.
-    cats.forEach(name => {
-      if (this.categories.some(cat => cat.name === name)) {
-        return;
-      }
-      this.categories.push({
-        name,
-        slug: name,
-        description: '',
-        active: true,
-        group: 'default',
-        child: !!this.isChildCategory,
-        weight: 100000
+    // Only child sections need a synthesized group. Home and search already
+    // pass a filtered category list, and adding the rest would show inactive
+    // categories again.
+    if (this.isChildCategory) {
+      cats.forEach(name => {
+        if (this.categories.some(cat => cat.name === name)) {
+          return;
+        }
+        const sample = (this.group[name] || []).find(product => product && product.categories && product.categories.name === name);
+        this.categories.push({
+          name,
+          slug: (sample && sample.categories.slug) || name,
+          description: '',
+          active: true,
+          group: 'default',
+          child: true,
+          weight: 100000
+        });
       });
-    });
+    }
     this.categories = this.categories.filter(cat => cats.indexOf(cat.name) > -1).sort(this.sortByWeight);
 
 
