@@ -65,14 +65,18 @@ kng-product-swipe {
 
     h2.title {
       font-family: var(--mdc-theme-font);
-      font-weight: 600;
-      color: var(--mdc-theme-text-primary-on-background, rgba(0, 0, 0, 0.87));
-      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--kng-swipe-header);
+      font-size: 2.25rem;
       line-height: 1.15;
       margin: 0;
 
-      @media (prefers-color-scheme: dark) {
-        color: var(--mdc-theme-primary-dark-text);
+      @media (min-width: 1200px) {
+        font-size: 2.5rem;
+      }
+
+      @media (max-width: 599px) {
+        font-size: 1.75rem;
       }
     }
 
@@ -234,12 +238,22 @@ kng-product-swipe {
     // Corps produits
     // -----------------------------------------------------------------------
     div.content {
-      margin-bottom: -1rem;
+      margin-bottom: 0;
+      padding: 20px 28px 24px;
       overflow: hidden;
       overflow-x: auto;
+      background-color: var(--kng-swipe-surface);
 
       &::-webkit-scrollbar {
         display: none;
+      }
+
+      @media (min-width: 600px) and (max-width: 899px) {
+        padding: 20px;
+      }
+
+      @media (max-width: 599px) {
+        padding: 16px;
       }
     }
 
@@ -309,16 +323,6 @@ kng-product-swipe {
 
       h2.title {
         color: var(--kng-swipe-on-header);
-        font-weight: 700;
-        font-size: 2.25rem;
-
-        @media (min-width: 1200px) {
-          font-size: 2.5rem;
-        }
-
-        @media (max-width: 599px) {
-          font-size: 1.75rem;
-        }
       }
 
       .swipe-description {
@@ -377,25 +381,7 @@ kng-product-swipe {
       }
 
       div.content {
-        margin-bottom: 0;
-        padding: 20px 28px 24px;
         background-color: var(--kng-swipe-surface);
-
-        @media (prefers-color-scheme: dark) {
-          background-color: var(--mdc-theme-secondary-dark);
-
-          @supports (color: color-mix(in srgb, white, black)) {
-            background-color: color-mix(in srgb, var(--mdc-theme-primary) 10%, #181818);
-          }
-        }
-
-        @media (min-width: 600px) and (max-width: 899px) {
-          padding: 20px;
-        }
-
-        @media (max-width: 599px) {
-          padding: 16px;
-        }
       }
 
       .kng-layout-card.theme-grid {
