@@ -95,6 +95,22 @@ export class KngNavigationStateService  {
 
   }
 
+  private appbarContrastText(color: string): string {
+    const match = (color || '').trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!match) {
+      return '#FFFFFF';
+    }
+    let hex = match[1];
+    if (hex.length === 3) {
+      hex = hex.split('').map(ch => ch + ch).join('');
+    }
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    const luminance = (r * 299 + g * 587 + b * 114) / 1000;
+    return luminance > 160 ? '#233d30' : '#FFFFFF';
+  }
+
   //
   // FIXME, config.shared can be undefined
   private updateConfig(config: Config) {
@@ -142,6 +158,10 @@ export class KngNavigationStateService  {
         }
         if(hub.colors.appbarText){
           style.setProperty('--mdc-theme-appbar-text', hub.colors.appbarText);
+        }else if(hub.colors.appbar){
+          // The default appbar text is dark, for the cream bar. A hub that
+          // only sets a dark appbar must not inherit that dark text.
+          style.setProperty('--mdc-theme-appbar-text', this.appbarContrastText(hub.colors.appbar));
         }else{
           style.removeProperty('--mdc-theme-appbar-text');
         }
