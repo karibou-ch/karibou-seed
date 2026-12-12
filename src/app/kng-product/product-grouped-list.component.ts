@@ -57,6 +57,7 @@ export class ProductGroupedListComponent implements OnInit {
   @Input() displaySubscription: boolean | string;
   @Input() displayVendor: boolean | string;
   @Input() alphasort: boolean;
+  @Input() preserveOrder: boolean;
   @Input() offsetTop: number;
   @Input() config: any;
   @Input() user: User;
@@ -371,7 +372,10 @@ export class ProductGroupedListComponent implements OnInit {
     );
     cats.forEach(cat => {
       const total = this.group[cat].length;
-      this.group[cat] = this.group[cat].sort(sortByAlphaOrScore).slice(0, maxcat);
+      const ordered = this.preserveOrder
+        ? this.group[cat].slice()
+        : this.group[cat].slice().sort(sortByAlphaOrScore);
+      this.group[cat] = ordered.slice(0, maxcat);
       // only trim a full row when products are hidden behind "Voir tout"
       const truncated = total > this.group[cat].length;
       if (truncated && this.showMore && this.group[cat].length % divider === 0) {
