@@ -44,8 +44,12 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
   private _products: Product[] = [];
   private loadSub: Subscription;
   private shippingSub: SubscriptionLike;
+  private sessionSub: SubscriptionLike;
   private loadedThemeKey = '';
   private loadedQuery = '';
+  private pendingQuery = '';
+  private retryPending = false;
+  private sessionKey = '';
 
   @Input() user: User;
   @Input() hub: string;
@@ -255,6 +259,9 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     if (this.shippingSub) {
       this.shippingSub.unsubscribe();
     }
+    if (this.sessionSub) {
+      this.sessionSub.unsubscribe();
+    }
   }
 
   ngOnInit() {
@@ -267,6 +274,19 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       if (state.action !== CartAction.CART_SHIPPING && state.action !== CartAction.CART_LOADED) {
         return;
       }
+      this.loadProducts();
+    });
+    // Home mutates the same user object, so the input reference does not change.
+    this.sessionSub = this.$loader.update().subscribe((emit: any) => {
+      if (!emit || !emit.user) {
+        return;
+      }
+      const next = this.sessionFrom(emit.user);
+      if (next === this.sessionKey) {
+        return;
+      }
+      this.sessionKey = next;
+      this.loadedQuery = '';
       this.loadProducts();
     });
   }
@@ -334,6 +354,31 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     return !!day && !isNaN(day.getTime());
   }
 
+  private sessionFrom(user: User): string {
+    if (!user || typeof user.isAuthenticated !== 'function' || !user.isAuthenticated()) {
+      return 'anon';
+    }
+    return 'user:' + (user.id == null ? '' : user.id);
+  }
+
+  private finishLoad(query: string) {
+    this.loadedQuery = query;
+    this.pendingQuery = '';
+    this.retryPending = false;
+  }
+
+  private failLoad() {
+    const retry = this.retryPending;
+    this.retryPending = false;
+    this.pendingQuery = '';
+    this.loadedQuery = '';
+    this._products = [];
+    this.$cdr.markForCheck();
+    if (retry) {
+      this.loadProducts();
+    }
+  }
+
   loadProducts(_force?: any) {
     const shippingDay = this.resolveShippingDay();
     if (!shippingDay) {
@@ -342,11 +387,19 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     const when = shippingDay.toISOString();
     const themeKey = this.theme ? (this.theme.slug || this.theme.name || '') : '';
     const mode = this.mailchimp ? 'mail' : this.discount ? 'discount' : this.pinned ? 'pinned' : this.boost ? 'boost' : 'popular';
-    const query = [when, themeKey, this.hub || '', this.orderBy || '', mode].join('|');
+    if (!this.sessionKey) {
+      this.sessionKey = this.sessionFrom(this.user);
+    }
+    const query = [when, themeKey, this.hub || '', this.orderBy || '', mode, this.sessionKey].join('|');
     if (query === this.loadedQuery) {
       return;
     }
-    this.loadedQuery = query;
+    if (query === this.pendingQuery) {
+      this.retryPending = true;
+      return;
+    }
+    this.pendingQuery = query;
+    this.retryPending = false;
 
     if (this.loadSub) {
       this.loadSub.unsubscribe();
@@ -368,6 +421,7 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       }
       this.loadSub = this.$product.search(this.theme.name, searchOptions).subscribe((raw: any) => {
         if (!Array.isArray(raw)) {
+          this.pendingQuery = '';
           this.hideIfEmpty = true;
           this.products = [];
           this.$cdr.markForCheck();
@@ -381,11 +435,10 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
         // puis on ordonne par catégorie et sous-catégorie.
         const visible = list.slice(0, divider);
         this.products = this.applyProductOrder(visible);
+        this.finishLoad(query);
         this.$cdr.markForCheck();
       }, () => {
-        this.loadedQuery = '';
-        this._products = [];
-        this.$cdr.markForCheck();
+        this.failLoad();
       });
       return;
     }
@@ -428,7 +481,10 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       this.products = this.orderBy === 'category'
         ? this.applyProductOrder(visible)
         : visible;
+      this.finishLoad(query);
       this.$cdr.markForCheck();
+    }, () => {
+      this.failLoad();
     });
   }
 
