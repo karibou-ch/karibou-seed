@@ -87,6 +87,8 @@
   [themes]="homeThemes"
   (themeSelect)="onSelectHomeTheme($event)">
 </kng-product-swipe>
+<kng-product-swipe *ngFor="let t of themes; trackBy: trackByThemeSlug" [user]="user" [theme]="t" [hub]="store">
+</kng-product-swipe>
 
 
 
@@ -248,6 +250,18 @@
         <div class="label">A votre service</div>
       </div>
 
+    </li>
+  </ul>
+
+  <!-- THEMES : FIXME route /home/theme/:slug -->
+  <ul *ngIf="themes.length">
+    <li class="menu-section-title hide-sm">
+      <b>Les thèmes</b>
+    </li>
+    <li [routerLink]="['/store',store,'home','category',theme.slug]"
+        class="subs-item"
+        *ngFor="let theme of themes; trackBy: trackByThemeSlug">
+      <span>{{theme.name}}</span>
     </li>
   </ul>
 

@@ -14,6 +14,7 @@ export const childrenRoute: Route[] = [
   { path: 'products', pathMatch: 'full', component: ProductComponent, data: { redirect: true } },
   { path: 'category/:category/:child', component: ProductListComponent },
   { path: 'category/:category', component: ProductListComponent },
+  { path: 'theme/:theme', component: ProductListComponent },
   { path: 'assistant',  loadChildren: () => import('../kng-assistant-bot/kng-assistant-bot.module').then( m => m.KngAssistantBotModule)}
 ];
 

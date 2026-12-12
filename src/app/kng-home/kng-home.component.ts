@@ -59,6 +59,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
   selectedHomeTheme: Category | null = null;
   private servicesCacheKey = '';
   private servicesCache: ConfigServiceContent[] = [];
+  private themesCacheKey = '';
+  private themesCache: Category[] = [];
 
   //
   // search
@@ -313,7 +315,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return Object.assign({
       maxcat: 7,
       themas: true,
-      minimal: false
+      minimal: false,
+      themesFilter: ''
     }, (this.hub.pageOptions || {}) as any);
   }
 
@@ -443,11 +446,26 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return this.$navigation.currentTheme;
   }
 
-  get themes() {
-    if(!this.categories) {
+  get themes(): Category[] {
+    if (!this.categories || !this.hubPageOptions.themas) {
       return [];
     }
-    return this.categories.filter(c => c.type === 'theme');
+    const raw = String(this.hubPageOptions.themesFilter || '');
+    const allThemes = this.categories.filter(c => c.type === 'theme');
+    const cacheKey = raw + '|' + allThemes.map(c => c.slug).join(',');
+    if (cacheKey === this.themesCacheKey) {
+      return this.themesCache;
+    }
+    const allowed = raw.split(/[,;:]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    this.themesCacheKey = cacheKey;
+    this.themesCache = allowed.length
+      ? allThemes.filter(c => allowed.includes((c.slug || '').toLowerCase()))
+      : allThemes;
+    return this.themesCache;
+  }
+
+  trackByThemeSlug(index: number, theme: Category) {
+    return theme.slug || index;
   }
 
   get homeThemes(): Category[] {
@@ -664,9 +682,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
 
     if(this.options.theme) {
       delete options.pinned;
-      delete options.when;
-      delete options.available;
-      delete options.status;
+      options.available = true;
+      options.status = true;
     }
     if(this.isMinimal||options.lastMinute){
       delete options.pinned;

@@ -93,6 +93,9 @@ export class ProductGroupedListComponent implements OnInit {
     // this.belongs = categories.map(cat => cat.child||[]).flat();
 
     if (!this.categories.length) {
+      if(this.products && this.products.length) {
+        this.productsGroupByCategory();
+      }
       return;
     }
 
@@ -107,6 +110,9 @@ export class ProductGroupedListComponent implements OnInit {
 
 
     this.isChildCategory = this.categories[0].child;
+    if(this.products && this.products.length) {
+      this.productsGroupByCategory();
+    }
   }
 
   @Input() set contentProducts(prods: Product[]) {

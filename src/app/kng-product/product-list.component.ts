@@ -328,6 +328,7 @@ export class ProductListComponent implements OnInit {
 
   async ngOnInit() {
     const category = this.$route.snapshot.params['category'];
+    const theme = this.$route.snapshot.params['theme'];
     const shopname = this.$route.snapshot.params['shop'];
 
 
@@ -354,6 +355,11 @@ export class ProductListComponent implements OnInit {
       this.category.current.description =this.config.shared.business.h[this.locale];
       document.title = this.category.current.name;
       this.productsByAttribute('business');
+    }
+
+    else if(theme) {
+      // FIXME: route /home/theme/:slug. En attendant /home/category/:slug.
+      this.productsByCategory(theme);
     }
 
     //
@@ -441,6 +447,9 @@ export class ProductListComponent implements OnInit {
   //
   // return a child category IFF a product is refers to it
   getChildCategory(category: Category) {
+    if(!category || !Array.isArray(category.child)) {
+      return [];
+    }
     if(!category.child.length || this.category.categories.length > 1) {
       return (this.products.length)? (this.category.categories as Category[]):[];
     }
@@ -556,20 +565,32 @@ export class ProductListComponent implements OnInit {
 
 
     this.selections = [];
+    this.childMap = {};
     const when = (this.$cart.getCurrentShippingDay()|| this.$calendar.nextShippingDay(this.user,this.hub)) as Date;
     this.options.hub = this.store;
     this.options.when = when.toISOString();
-    this.options.bundle = false;
     this.options.business = false;
+    delete (this.options as any).theme;
 
     this.options.lastMinute = this.$cart.isCurrentShippingLastMinute();
 
 
     this.category.slug = category;
     this.category.current = this.category.categories.find(cat => cat.slug == category);
+    if(!this.category.current) {
+      this.products = [];
+      this.cdr.markForCheck();
+      return;
+    }
+    const isTheme = (this.category.current as any).type === 'theme';
     this.category.categories = [this.category.current];
-    this.bgStyle = 'url(' + this.category.current.cover + ')';
+    this.bgStyle = 'url(' + (this.category.current.cover || '') + ')';
     document.title = this.category.current.name;
+    if(isTheme) {
+      delete (this.options as any).bundle;
+    } else {
+      this.options.bundle = false;
+    }
 
     //
     // old google reference goes wrong
@@ -584,9 +605,10 @@ export class ProductListComponent implements OnInit {
 
     this.$product.findByCategory(category, this.options).subscribe((products: Product[]) => {
       //
-      // sort product and fork selection
-      this.cache.products = this.products = products.sort(this.sortProducts);
-      this.selections = this.products.filter(product => product.attributes.home);
+      // Un thème garde l'ordre du corpus (section, pinned, rank).
+      // attributes.home est pinned pour cette réponse, pas une valeur MongoDB.
+      this.cache.products = this.products = isTheme ? (products || []) : products.sort(this.sortProducts);
+      this.selections = this.products.filter(product => product.attributes && product.attributes.home);
 
 
       //
