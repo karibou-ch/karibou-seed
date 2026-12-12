@@ -22,10 +22,12 @@ kng-product-swipe {
   }
 
   &.theme,
-  &:has(> .selected.header-strong) {
+  &:has(> .selected.header-strong),
+  &:has(> .selected.header-light) {
     padding: 0;
     border-bottom: 0;
     background: transparent;
+    margin: 0.75rem auto 0;
   }
 
   .selected {
@@ -42,8 +44,16 @@ kng-product-swipe {
       box-sizing: border-box;
       text-align: left;
       margin-bottom: 0;
-      padding: 0;
+      padding: 24px 28px;
       overflow: hidden;
+
+      @media (min-width: 600px) and (max-width: 899px) {
+        padding: 20px;
+      }
+
+      @media (max-width: 599px) {
+        padding: 16px;
+      }
     }
 
     .swipe-eyebrow {
@@ -239,28 +249,48 @@ kng-product-swipe {
     // -----------------------------------------------------------------------
     div.content {
       margin-bottom: 0;
-      padding: 0;
+      padding: 20px 28px 24px;
       overflow: hidden;
       overflow-x: auto;
-      background-color: transparent;
+      container-type: inline-size;
+      background-color: var(--kng-swipe-surface);
 
       &::-webkit-scrollbar {
         display: none;
       }
-    }
 
-    // -----------------------------------------------------------------------
-    // Variante Header Fort (Option B — Sélection de saison)
-    // -----------------------------------------------------------------------
-    &.header-light {
-      h2.title,
-      .swipe-eyebrow,
-      .swipe-description,
-      .swipe-explore__label {
-        color: var(--kng-swipe-header);
+      @media (min-width: 600px) and (max-width: 899px) {
+        padding: 20px;
+      }
+
+      @media (max-width: 599px) {
+        padding: 16px;
       }
     }
 
+    .kng-layout-card.swipe-grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-template-rows: auto;
+      grid-auto-columns: calc((100cqi - 70px) / 6);
+      gap: 14px;
+      width: max-content;
+      min-width: 100%;
+      justify-items: stretch;
+
+      @media (min-width: 600px) and (max-width: 899px) {
+        grid-auto-columns: calc((100cqi - 42px) / 4);
+        gap: 14px;
+      }
+
+      @media (max-width: 599px) {
+        grid-auto-columns: calc((100cqi - 12px) / 2);
+        gap: 12px;
+      }
+    }
+
+    // Même carte pour les deux variantes. Seules les couleurs du bandeau changent.
+    &.header-light,
     &.header-strong {
       border-radius: 18px;
       overflow: hidden;
@@ -273,19 +303,44 @@ kng-product-swipe {
       @media (prefers-color-scheme: dark) {
         border-color: rgba(255, 255, 255, 0.12);
       }
+    }
 
+    &.header-light {
+      section.swipe-header {
+        background-color: var(--mdc-theme-appbar);
+        color: var(--kng-swipe-header);
+      }
+
+      h2.title,
+      .swipe-eyebrow,
+      .swipe-explore__label {
+        color: var(--kng-swipe-header);
+      }
+
+      .swipe-description {
+        color: var(--kng-swipe-header);
+
+        @supports (color: color-mix(in srgb, white, black)) {
+          color: color-mix(in srgb, var(--kng-swipe-header) 72%, transparent);
+        }
+      }
+
+      .swipe-cta {
+        border-color: transparent;
+        background-color: var(--kng-swipe-header);
+        color: var(--kng-swipe-on-header);
+
+        &:hover {
+          background-color: var(--mdc-theme-primary);
+          color: var(--mdc-theme-primary-text);
+        }
+      }
+    }
+
+    &.header-strong {
       section.swipe-header {
         background-color: var(--kng-swipe-header);
         color: var(--kng-swipe-on-header);
-        padding: 24px 28px;
-
-        @media (min-width: 600px) and (max-width: 899px) {
-          padding: 20px;
-        }
-
-        @media (max-width: 599px) {
-          padding: 16px;
-        }
       }
 
       .swipe-header__decor {
@@ -369,34 +424,6 @@ kng-product-swipe {
         &:focus-visible {
           outline: 2px solid #ffffff;
           outline-offset: 2px;
-        }
-      }
-
-      div.content {
-        background-color: var(--kng-swipe-surface);
-        padding: 20px 28px 24px;
-
-        @media (min-width: 600px) and (max-width: 899px) {
-          padding: 20px;
-        }
-
-        @media (max-width: 599px) {
-          padding: 16px;
-        }
-      }
-
-      .kng-layout-card.theme-grid {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 14px;
-
-        @media (min-width: 600px) and (max-width: 899px) {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 14px;
-        }
-
-        @media (max-width: 599px) {
-          grid-template-columns: repeat(2, 1fr);
-          gap: 12px;
         }
       }
 
