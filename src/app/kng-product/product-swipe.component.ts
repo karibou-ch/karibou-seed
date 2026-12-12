@@ -183,12 +183,13 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       return [];
     }
     const currentKey = this.theme ? (this.theme.slug || this.theme.name) : '';
+    // The parent already chose this list, including the fallback when no
+    // theme is flagged for the home. Filtering home again hides every pill.
     return this.themes
       .filter((c: any) =>
         c &&
         c.type === 'theme' &&
         c.active !== false &&
-        c.home !== false &&
         (c.slug || c.name) !== currentKey
       )
       .sort((a, b) => (a.weight || 0) - (b.weight || 0));
