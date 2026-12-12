@@ -333,6 +333,12 @@ kng-product-swipe {
         @supports (color: color-mix(in srgb, white, black)) {
           border-color: color-mix(in srgb, var(--mdc-theme-appbar-text) 28%, transparent);
         }
+
+        &:hover {
+          background-color: var(--mdc-theme-appbar-text);
+          border-color: var(--mdc-theme-appbar-text);
+          color: var(--mdc-theme-appbar);
+        }
       }
 
       .swipe-cta {
