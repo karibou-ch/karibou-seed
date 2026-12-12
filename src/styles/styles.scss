@@ -47,12 +47,20 @@ body{
 
   // Teinte de reference du theme: sert a calculer les fonds et variantes light.
   --mdc-theme-colormix: #EAF5EF;
-  // Encre principale du theme: surchargeable par hub.colors.ink si besoin.
-  --mdc-theme-ink: #1F1A16;
+  // Encre verte, même famille que le primary. Surchargeable par hub.colors.ink.
+  --mdc-theme-ink: #0e251b;
   // Palette "Marche de Geneve": bleu ardoise, brun chaud et gris clair,
   // pour une identite sobre, locale et lisible, avec variantes light dynamiques.
   // Couleur principale: boutons, etats actifs et surfaces fortes.
   --mdc-theme-primary: #1f513b;
+
+  // Swipe. Modifier ici, puis recharger la home.
+  // --kng-swipe-surface : fond de la carte
+  // --kng-swipe-header : fond du bandeau strong, et couleur du texte en light
+  // --kng-swipe-on-header : texte posé sur le bandeau strong
+  --kng-swipe-surface: color-mix(in srgb, var(--mdc-theme-primary) 4%, #fbf8f3);
+  --kng-swipe-header: color-mix(in srgb, var(--mdc-theme-primary) 58%, #160c0f);
+  --kng-swipe-on-header: #ffffff;
 
   // Texte pose sur une surface primary.
   --mdc-theme-primary-text: #FFFFFF;
@@ -61,16 +69,16 @@ body{
   // puis color-mix(var(--mdc-theme-colormix) 50%, white) si supporte.
   --mdc-theme-text-primary-on-background:var(--mdc-theme-ink);
   // Couleur d'action secondaire: CTA secondaires, FAB, accents chauds mais discrets.
-  --mdc-theme-secondary:  #51241f;
+  --mdc-theme-secondary: #783B49;
 
   // Texte pose sur une surface secondary.
   --mdc-theme-secondary-text: #FFFFFF;
 
   // Fond des barres de navigation et zones d'en-tete.
-  --mdc-theme-appbar: #233D30;
+  --mdc-theme-appbar: #F2E8D9;
 
-  // Texte pose sur appbar.
-  --mdc-theme-appbar-text: #FFFFFF;
+  // Texte vert posé sur l'appbar crème.
+  --mdc-theme-appbar-text: #233d30;
 
   --mdc-theme-primary-dark:white;
   --mdc-theme-primary-dark-text:black;
@@ -92,23 +100,20 @@ body{
   --mdc-theme-status-love-light: #F4BBCE;
   --mdc-theme-status-success-light: #D0F5BF;
   --mdc-theme-status-highlight-light: #FFF8C5;
-  --mdc-theme-primary-light: #D1DDD5;
-  --mdc-theme-primary-medium: #7C9487;
-  --mdc-theme-secondary-light: #E2D8CE;
-  --mdc-theme-secondary-medium: #B99986;
-  --mdc-theme-appbar-light: #D4E0D9;
-  --mdc-theme-appbar-medium: #81978B;
+  --mdc-theme-primary-light: #C9DBD2;
+  --mdc-theme-primary-medium: #85A395;
+  --mdc-theme-secondary-light: #DADBD8;
+  --mdc-theme-secondary-medium: #B1989C;
+  --mdc-theme-appbar-light: #EBF3EC;
+  --mdc-theme-appbar-medium: #EEEFE4;
   // Texte secondaire sur le fond global: descriptions, labels et aides.
-  // Meme fond global que ci-dessus: background-container derive de colormix a 50% vers blanc.
-  --mdc-theme-text-secondary-on-background:#625A50;
+  --mdc-theme-text-secondary-on-background:#56665F;
   // Texte discret sur fond global: placeholders et hints.
-  // Meme fond global que ci-dessus: background-container derive de colormix a 50% vers blanc.
-  --mdc-theme-text-hint-on-background:#625A50;
+  --mdc-theme-text-hint-on-background:#72807A;
   // Couleur d'icones neutres sur fond global.
-  // Meme fond global que ci-dessus: background-container derive de colormix a 50% vers blanc.
-  --mdc-theme-text-icon-on-background:#625A50;
-  // Fond global, plus clair que colormix pour ne pas saturer les pages.
-  --mdc-theme-background-container: #F6FBF7;
+  --mdc-theme-text-icon-on-background:#64736C;
+  // Fond global, 10% de colormix vers blanc.
+  --mdc-theme-background-container: #F8FCFA;
 
   @supports (color: color-mix(in srgb, red 50%, blue)) {
     // Variantes light: 10% de couleur metier dans la teinte de reference.

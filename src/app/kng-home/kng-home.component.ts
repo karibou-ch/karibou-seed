@@ -56,8 +56,11 @@ export class KngHomeComponent implements OnInit, OnDestroy {
   displaySlug: string;
   scrollDirection:number;
   scrollLocked:boolean;
+  selectedHomeTheme: Category | null = null;
   private servicesCacheKey = '';
   private servicesCache: ConfigServiceContent[] = [];
+  private themesCacheKey = '';
+  private themesCache: Category[] = [];
 
   //
   // search
@@ -156,7 +159,20 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
+  private syncCategories() {
+    const latest = this.$loader.getLatestCoreData();
+    const categories = latest && latest.categories;
+    if (!categories || categories === this.categories) {
+      return;
+    }
+    this.categories = categories;
+    this.themesCacheKey = '';
+    // sortedCategories returns this cache while it is non-empty.
+    this.cached.categories = [];
+  }
+
   ngOnInit() {
+    this.syncCategories();
     window.scroll(0, 0);
     // this.subscription.add(
     //   this.$route.queryParams.subscribe(query => {
@@ -181,6 +197,7 @@ export class KngHomeComponent implements OnInit, OnDestroy {
 
 
     this.subscription.add(this.$loader.update().subscribe(emit => {
+      this.syncCategories();
       this.isMobile = this.$navigation.isMobileOrTablet();
 
       // emit signal for order
@@ -270,12 +287,20 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return this.$navigation.isLocked();
   }
 
-  get isThemas() {
-    return this.hubPageOptions.themas;
-  }
-
   get isMinimal() {
     return this.hubPageOptions.minimal;
+  }
+
+  get pinnedHomeActive(): boolean {
+    const home = this.hubPageOptions.home;
+    const pinned = home && home.pinned;
+    if (pinned == null) {
+      return Boolean(1);
+    }
+    if (typeof pinned === 'boolean') {
+      return pinned !== false;
+    }
+    return pinned.active !== false;
   }
 
 
@@ -312,7 +337,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return Object.assign({
       maxcat: 7,
       themas: true,
-      minimal: false
+      minimal: false,
+      themesFilter: ''
     }, (this.hub.pageOptions || {}) as any);
   }
 
@@ -442,11 +468,53 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return this.$navigation.currentTheme;
   }
 
-  get themes() {
-    if(!this.categories) {
+  get themes(): Category[] {
+    // pageOptions.themas === false is the saved "themes off" switch.
+    if (!this.categories || this.hubPageOptions.themas === false) {
       return [];
     }
-    return this.categories.filter(c => c.type === 'theme');
+    const raw = String(this.hubPageOptions.themesFilter || '');
+    const allThemes = this.categories.filter(c => c.type === 'theme' && c.active !== false);
+    const cacheKey = raw + '|' + allThemes.map(c => c.slug).join(',');
+    if (cacheKey === this.themesCacheKey) {
+      return this.themesCache;
+    }
+    const allowed = raw.split(/[,;:]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    this.themesCacheKey = cacheKey;
+    this.themesCache = allowed.length
+      ? allThemes.filter(c => allowed.includes((c.slug || '').toLowerCase()))
+      : allThemes;
+    return this.themesCache;
+  }
+
+  trackByThemeSlug(index: number, theme: Category) {
+    return theme.slug || index;
+  }
+
+  get homeThemes(): Category[] {
+    // L'API corpus envoie home:false tant que le manifeste n'a pas le drapeau.
+    // Sans repli, le carrousel de saison ne se rend jamais.
+    const active = this.themes.filter((c: any) => c && c.active !== false);
+    const onHome = active.filter((c: any) => c.home !== false);
+    return (onHome.length ? onHome : active).slice().sort(this.sortByWeight);
+  }
+
+  get activeHomeTheme(): Category | null {
+    const list = this.homeThemes;
+    if (!list.length) {
+      return null;
+    }
+    if (this.selectedHomeTheme) {
+      const match = list.find(c => (c.slug || c.name) === (this.selectedHomeTheme.slug || this.selectedHomeTheme.name));
+      if (match) {
+        return match;
+      }
+    }
+    return list[0];
+  }
+
+  onSelectHomeTheme(theme: Category) {
+    this.selectedHomeTheme = theme;
   }
 
   //
@@ -639,9 +707,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
 
     if(this.options.theme) {
       delete options.pinned;
-      delete options.when;
-      delete options.available;
-      delete options.status;
+      options.available = true;
+      options.status = true;
     }
     if(this.isMinimal||options.lastMinute){
       delete options.pinned;

@@ -57,6 +57,7 @@ export class ProductGroupedListComponent implements OnInit {
   @Input() displaySubscription: boolean | string;
   @Input() displayVendor: boolean | string;
   @Input() alphasort: boolean;
+  @Input() preserveOrder: boolean;
   @Input() offsetTop: number;
   @Input() config: any;
   @Input() user: User;
@@ -93,6 +94,11 @@ export class ProductGroupedListComponent implements OnInit {
     // this.belongs = categories.map(cat => cat.child||[]).flat();
 
     if (!this.categories.length) {
+      // An empty list must not keep the previous page's child grouping.
+      this.isChildCategory = false;
+      if(this.products && this.products.length) {
+        this.productsGroupByCategory();
+      }
       return;
     }
 
@@ -107,6 +113,9 @@ export class ProductGroupedListComponent implements OnInit {
 
 
     this.isChildCategory = this.categories[0].child;
+    if(this.products && this.products.length) {
+      this.productsGroupByCategory();
+    }
   }
 
   @Input() set contentProducts(prods: Product[]) {
@@ -341,14 +350,19 @@ export class ProductGroupedListComponent implements OnInit {
       //
       // grouped category is not available for Child
 
-      const categoryOrGroupName = this.isChildCategory ? product.belong.name : product.categories.name;
+      const belongName = product.belong && product.belong.name;
+      const categoryName = product.categories && product.categories.name;
+      const categoryOrGroupName = this.isChildCategory ? (belongName || categoryName) : categoryName;
+      if (!categoryOrGroupName) {
+        return;
+      }
       if (!this.group[categoryOrGroupName]) {
         this.group[categoryOrGroupName] = [];
         inferedCategories.push({
           name: categoryOrGroupName,
-          slug: product.categories.slug,
+          slug: (product.categories && product.categories.slug) || categoryOrGroupName,
           active: true,
-          weight: product.categories.weight || 1
+          weight: (product.categories && product.categories.weight) || 1
         })
       }
       this.group[categoryOrGroupName].push(product);
@@ -365,7 +379,10 @@ export class ProductGroupedListComponent implements OnInit {
     );
     cats.forEach(cat => {
       const total = this.group[cat].length;
-      this.group[cat] = this.group[cat].sort(sortByAlphaOrScore).slice(0, maxcat);
+      const ordered = this.preserveOrder
+        ? this.group[cat].slice()
+        : this.group[cat].slice().sort(sortByAlphaOrScore);
+      this.group[cat] = ordered.slice(0, maxcat);
       // only trim a full row when products are hidden behind "Voir tout"
       const truncated = total > this.group[cat].length;
       if (truncated && this.showMore && this.group[cat].length % divider === 0) {
@@ -379,6 +396,26 @@ export class ProductGroupedListComponent implements OnInit {
       this.categoryMiddle = 1;
     }
 
+    // Only child sections need a synthesized group. Home and search already
+    // pass a filtered category list, and adding the rest would show inactive
+    // categories again.
+    if (this.isChildCategory) {
+      cats.forEach(name => {
+        if (this.categories.some(cat => cat.name === name)) {
+          return;
+        }
+        const sample = (this.group[name] || []).find(product => product && product.categories && product.categories.name === name);
+        this.categories.push({
+          name,
+          slug: (sample && sample.categories.slug) || name,
+          description: '',
+          active: true,
+          group: 'default',
+          child: true,
+          weight: 100000
+        });
+      });
+    }
     this.categories = this.categories.filter(cat => cats.indexOf(cat.name) > -1).sort(this.sortByWeight);
 
 
@@ -460,9 +497,11 @@ export class ProductGroupedListComponent implements OnInit {
   }
 
   sortProductsByTitle(a, b) {
-    const category = a.belong.weight-b.belong.weight;
+    const weightA = (a.belong && a.belong.weight) || 0;
+    const weightB = (b.belong && b.belong.weight) || 0;
+    const category = weightA - weightB;
     if (category !== 0) return category;
-    return (a.belong.weight+a.title).localeCompare(b.belong.weight+b.title);
+    return (weightA + (a.title || '')).localeCompare(weightB + (b.title || ''));
   }
 
   //
@@ -473,7 +512,7 @@ export class ProductGroupedListComponent implements OnInit {
     const vendor = a.vendor.urlpath.localeCompare(b.vendor.urlpath);
     if (vendor !== 0) return vendor;
     // sort : Cat
-    const category = a.belong.weight-b.belong.weight;
+    const category = ((a.belong && a.belong.weight) || 0) - ((b.belong && b.belong.weight) || 0);
     if (category !== 0) return category;
     // sort : Title
     return (a.title).localeCompare(b.title);

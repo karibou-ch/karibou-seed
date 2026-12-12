@@ -383,14 +383,18 @@ kng-product-swipe {
   }
 }
 
-kng-product-swipe.boost{
-  background-color: var(--mdc-theme-secondary-light);
-  padding: 1rem;
-  width: calc(100% - 2rem);
-  @media (min-width: 899px) {
-    border-radius: 1rem;
-  }
+kng-product-swipe.boost,
+kng-product-swipe.theme {
+  background: transparent;
+  padding: 0;
+  width: 100%;
+  margin: 0.75rem auto 0;
+  border-radius: 0;
 
+  @media (max-width: 899px) {
+    padding: 0;
+    width: 100%;
+  }
 }
 kng-search.search-mobile,
 kng-search.home{
