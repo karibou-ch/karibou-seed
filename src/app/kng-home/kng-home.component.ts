@@ -465,9 +465,10 @@ export class KngHomeComponent implements OnInit, OnDestroy {
   }
 
   get homeThemes(): Category[] {
-    const active = this.themes.filter((c: any) => c && c.active !== false);
-    const onHome = active.filter((c: any) => c.home !== false);
-    return (onHome.length ? onHome : active).slice().sort(this.sortByWeight);
+    return this.themes
+      .filter((c: any) => c && c.active !== false && c.home !== false)
+      .slice()
+      .sort(this.sortByWeight);
   }
 
   get activeHomeTheme(): Category | null {
