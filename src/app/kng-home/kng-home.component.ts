@@ -293,7 +293,14 @@ export class KngHomeComponent implements OnInit, OnDestroy {
 
   get pinnedHomeActive(): boolean {
     const home = this.hubPageOptions.home;
-    return !home || home.pinned !== false;
+    const pinned = home && home.pinned;
+    if (pinned == null) {
+      return Boolean(1);
+    }
+    if (typeof pinned === 'boolean') {
+      return pinned !== false;
+    }
+    return pinned.active !== false;
   }
 
 

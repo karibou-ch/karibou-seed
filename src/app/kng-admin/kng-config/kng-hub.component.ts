@@ -152,7 +152,9 @@ export class KngHUBComponent implements OnInit, OnDestroy {
     if (hub.pageOptions.themesFilter == null) {
       hub.pageOptions.themesFilter = '';
     }
-    const pinned = hub.pageOptions.pinned || {};
+    const legacy = hub.pageOptions.pinned && typeof hub.pageOptions.pinned === 'object' ? hub.pageOptions.pinned : {};
+    const home = hub.pageOptions.home && typeof hub.pageOptions.home === 'object' ? hub.pageOptions.home : {};
+    const pinned = home.pinned && typeof home.pinned === 'object' ? home.pinned : {};
     const text = (value) => {
       if (value && typeof value === 'object') {
         return value;
@@ -162,14 +164,15 @@ export class KngHUBComponent implements OnInit, OnDestroy {
       }
       return { fr: '', en: '' };
     };
-    hub.pageOptions.pinned = {
-      title: text(pinned.title),
-      subtitle: text(pinned.subtitle)
-    };
-    const home = hub.pageOptions.home || {};
+    const active = typeof home.pinned === 'boolean' ? home.pinned : pinned.active !== false;
     hub.pageOptions.home = Object.assign({}, home, {
-      pinned: home.pinned !== false
+      pinned: {
+        active: active,
+        title: text(pinned.title || legacy.title),
+        subtitle: text(pinned.subtitle || legacy.subtitle)
+      }
     });
+    delete hub.pageOptions.pinned;
   }
 
   initHub(hub) {

@@ -171,8 +171,9 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
 
   private pinnedText(field: 'title' | 'subtitle'): string {
     const { config } = this.$loader.getLatestCoreData();
-    const pinned = config && config.shared && config.shared.hub
-      && config.shared.hub.pageOptions && config.shared.hub.pageOptions.pinned;
+    const pageOptions = config && config.shared && config.shared.hub && config.shared.hub.pageOptions;
+    const home = pageOptions && pageOptions.home;
+    const pinned = home && home.pinned;
     const value = pinned && pinned[field];
     if (!value) {
       return '';

@@ -144,14 +144,14 @@
   <kng-config-input clazz="config" label="Filtre des thèmes (slugs, séparés par des virgules)" name="pageOptions.themesFilter" format="text"
                     [(ngModel)]="$any(currentHub.pageOptions).themesFilter"></kng-config-input>
 
-  <kng-config-input clazz="config" label="À table, actif" name="pageOptions.home.pinned" format="checkbox"
-                    [(ngModel)]="currentHub.pageOptions.home.pinned"></kng-config-input>
+  <kng-config-input clazz="config" label="À table, actif" name="pageOptions.home.pinned.active" format="checkbox"
+                    [(ngModel)]="currentHub.pageOptions.home.pinned.active"></kng-config-input>
 
-  <kng-config-input clazz="config" label="À table, titre" name="pageOptions.pinned.title" format="text"
-                    [(ngModel)]="$any(currentHub.pageOptions).pinned.title[$i18n.locale]"></kng-config-input>
+  <kng-config-input clazz="config" label="À table, titre" name="pageOptions.home.pinned.title" format="text"
+                    [(ngModel)]="currentHub.pageOptions.home.pinned.title[$i18n.locale]"></kng-config-input>
 
-  <kng-config-input clazz="config" label="À table, sous-titre" name="pageOptions.pinned.subtitle" format="area"
-                    [(ngModel)]="$any(currentHub.pageOptions).pinned.subtitle[$i18n.locale]"></kng-config-input>
+  <kng-config-input clazz="config" label="À table, sous-titre" name="pageOptions.home.pinned.subtitle" format="area"
+                    [(ngModel)]="currentHub.pageOptions.home.pinned.subtitle[$i18n.locale]"></kng-config-input>
 
   <kng-config-input clazz="config" label="UX Minimale" name="pageOptions.minimal" format="checkbox"
                     [(ngModel)]="currentHub.pageOptions.minimal"></kng-config-input>
