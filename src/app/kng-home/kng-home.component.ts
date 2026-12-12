@@ -457,7 +457,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
   }
 
   get themes(): Category[] {
-    if (!this.categories) {
+    // pageOptions.themas === false is the saved "themes off" switch.
+    if (!this.categories || this.hubPageOptions.themas === false) {
       return [];
     }
     const raw = String(this.hubPageOptions.themesFilter || '');
