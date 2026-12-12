@@ -253,6 +253,14 @@
       <i [class]="category.image" class="icon hide-md hide-lg"></i>
       <span>{{getCategoryI18n(category)}}</span>
     </li>
+    <li class="menu-section-title hide-sm" *ngIf="themes.length">
+      <b>Les thèmes</b>
+    </li>
+    <li [routerLink]="['/store',store,'home','theme',theme.slug]"
+        class="subs-item"
+        *ngFor="let theme of themes">
+      <span>{{theme.name}}</span>
+    </li>
   </ul>
 
 

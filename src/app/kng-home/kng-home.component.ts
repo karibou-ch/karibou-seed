@@ -449,6 +449,14 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return this.categories.filter(c => c.type === 'theme');
   }
 
+  get homeThemes() {
+    return this.themes.filter(theme => (theme as any).home !== false);
+  }
+
+  get menuThemes() {
+    return this.themes.filter(theme => (theme as any).home === false);
+  }
+
   //
   // FIXME: remove this and use hub.pageOptions.maxcat
   get useMaxcat() {
@@ -639,9 +647,8 @@ export class KngHomeComponent implements OnInit, OnDestroy {
 
     if(this.options.theme) {
       delete options.pinned;
-      delete options.when;
-      delete options.available;
-      delete options.status;
+      options.available = true;
+      options.status = true;
     }
     if(this.isMinimal||options.lastMinute){
       delete options.pinned;
