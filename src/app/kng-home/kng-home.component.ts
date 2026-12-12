@@ -451,7 +451,7 @@ export class KngHomeComponent implements OnInit, OnDestroy {
       return [];
     }
     const raw = String(this.hubPageOptions.themesFilter || '');
-    const allThemes = this.categories.filter(c => c.type === 'theme');
+    const allThemes = this.categories.filter(c => c.type === 'theme' && c.active !== false);
     const cacheKey = raw + '|' + allThemes.map(c => c.slug).join(',');
     if (cacheKey === this.themesCacheKey) {
       return this.themesCache;

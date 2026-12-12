@@ -12,6 +12,7 @@ import {
   ElementRef,
   ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 
 import {
   CalendarService,
@@ -127,7 +128,8 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     private $cdr: ChangeDetectorRef,
     private $loader: LoaderService,
     private $cart: CartService,
-    private $calendar: CalendarService
+    private $calendar: CalendarService,
+    private $router: Router
   ) {
     const { config } = this.$loader.getLatestCoreData();
     this.config = config;
@@ -304,6 +306,13 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     if (!link) {
       return;
     }
+    if (this.theme && this.theme.slug && (link === this.theme.name || link === this.theme.slug)) {
+      const store = this.hub || this.$navigation.store;
+      if (store) {
+        this.$router.navigate(['/store', store, 'home', 'category', this.theme.slug]);
+        return;
+      }
+    }
     this.$navigation.searchAction(link);
   }
 
@@ -424,15 +433,18 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
         this._products = [];
         this.$cdr.markForCheck();
       }
-      const searchOptions: any = {
+      const themeOptions: any = {
+        available: true,
+        status: true,
         when,
         // Same cache-buster as the home catalog across anonymous and signed-in.
         reload: this.sessionKey === 'anon' ? 0 : 1
       };
       if (this.hub) {
-        searchOptions.hub = this.hub;
+        themeOptions.hub = this.hub;
       }
-      this.loadSub = this.$product.search(this.theme.name, searchOptions).subscribe((raw: any) => {
+      const themeSlug = this.theme.slug || this.theme.name;
+      this.loadSub = this.$product.findByCategory(themeSlug, themeOptions).subscribe((raw: any) => {
         if (!Array.isArray(raw)) {
           this.failLoad();
           return;
