@@ -372,11 +372,15 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
     this.retryPending = false;
     this.pendingQuery = '';
     this.loadedQuery = '';
-    this._products = [];
-    this.$cdr.markForCheck();
     if (retry) {
       this.loadProducts();
+      return;
     }
+    // The products setter hides the host. Clearing _products alone leaves
+    // the header and the call to action over an empty list.
+    this.hideIfEmpty = true;
+    this.products = [];
+    this.$cdr.markForCheck();
   }
 
   loadProducts(_force?: any) {
@@ -415,16 +419,17 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
         this._products = [];
         this.$cdr.markForCheck();
       }
-      const searchOptions: any = { when };
+      const searchOptions: any = {
+        when,
+        // Same cache-buster as the home catalog across anonymous and signed-in.
+        reload: this.sessionKey === 'anon' ? 0 : 1
+      };
       if (this.hub) {
         searchOptions.hub = this.hub;
       }
       this.loadSub = this.$product.search(this.theme.name, searchOptions).subscribe((raw: any) => {
         if (!Array.isArray(raw)) {
-          this.pendingQuery = '';
-          this.hideIfEmpty = true;
-          this.products = [];
-          this.$cdr.markForCheck();
+          this.failLoad();
           return;
         }
         const list = raw
@@ -448,7 +453,8 @@ export class ProductSwipeComponent implements OnInit, OnChanges, OnDestroy {
       status: true,
       when,
       limit: this.options.limit || 14,
-      swipe: true
+      swipe: true,
+      reload: this.sessionKey === 'anon' ? 0 : 1
     };
     if (this.hub) {
       selectOptions.hub = this.hub;
