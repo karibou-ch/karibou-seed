@@ -617,6 +617,7 @@ export class ProductListComponent implements OnInit {
         // that is inactive, only partly matched, or named differently drops
         // those products. Keep every product category, as an active Category.
         const sections = new Map<string, Category>();
+        const usedSlugs = new Set<string>();
         this.products.forEach(product => {
           const cat = product.categories;
           if (!cat || !cat.name || sections.has(cat.name)) {
@@ -625,9 +626,16 @@ export class ProductListComponent implements OnInit {
           const catalog = this.allCategories.find(item =>
             item.type === 'Category' && item.slug && cat.slug && item.slug === cat.slug
           );
+          // The list anchors and reveals sections by slug. Names can differ
+          // while sharing a catalog slug, so each name needs its own slug.
+          let slug = (cat.slug || cat.name).trim() || cat.name;
+          if (usedSlugs.has(slug)) {
+            slug = `${slug}--${cat.name}`;
+          }
+          usedSlugs.add(slug);
           sections.set(cat.name, new Category({
             name: cat.name,
-            slug: cat.slug || cat.name,
+            slug,
             weight: (catalog && typeof catalog.weight === 'number') ? catalog.weight : (cat.weight || 0),
             active: true,
             type: 'Category',
