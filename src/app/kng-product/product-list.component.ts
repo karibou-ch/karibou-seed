@@ -73,6 +73,7 @@ export class ProductListComponent implements OnInit {
   childSub$;
   private shippingSub: SubscriptionLike;
   childMap: any;
+  themeSectionChips: any[] = [];
   scrollDirection: number;
   scrollToCategory: string;
   scrollStickedToolbar: boolean;
@@ -449,6 +450,9 @@ export class ProductListComponent implements OnInit {
   //
   // return a child category IFF a product is refers to it
   getChildCategory(category: Category) {
+    if((category as any)?.type === 'theme') {
+      return this.themeSectionChips;
+    }
     if(!category || !Array.isArray(category.child)) {
       return [];
     }
@@ -585,7 +589,8 @@ export class ProductListComponent implements OnInit {
       return;
     }
     const isTheme = (this.category.current as any).type === 'theme';
-    this.category.categories = isTheme ? [] : [this.category.current];
+    this.category.categories = [this.category.current];
+    this.themeSectionChips = [];
     this.bgStyle = 'url(' + (this.category.current.cover || '') + ')';
     document.title = this.category.current.name;
     if(isTheme) {
@@ -612,49 +617,26 @@ export class ProductListComponent implements OnInit {
       this.cache.products = this.products = isTheme ? (products || []) : products.sort(this.sortProducts);
       this.selections = this.products.filter(product => product.attributes && product.attributes.home);
 
-      if (isTheme) {
-        // Sections are keyed by product.categories.name. A catalog Category
-        // that is inactive, only partly matched, or named differently drops
-        // those products. Keep every product category, as an active Category.
-        const sections = new Map<string, Category>();
-        const usedSlugs = new Set<string>();
-        this.products.forEach(product => {
-          const cat = product.categories;
-          if (!cat || !cat.name || sections.has(cat.name)) {
-            return;
-          }
-          const catalog = this.allCategories.find(item =>
-            item.type === 'Category' && item.slug && cat.slug && item.slug === cat.slug
-          );
-          // The list anchors and reveals sections by slug. Names can differ
-          // while sharing a catalog slug, so each name needs its own slug.
-          let slug = (cat.slug || cat.name).trim() || cat.name;
-          if (usedSlugs.has(slug)) {
-            slug = `${slug}--${cat.name}`;
-          }
-          usedSlugs.add(slug);
-          sections.set(cat.name, new Category({
-            name: cat.name,
-            slug,
-            weight: (catalog && typeof catalog.weight === 'number') ? catalog.weight : (cat.weight || 0),
-            active: true,
-            type: 'Category',
-            description: (catalog && catalog.description) || ''
-          }));
-        });
-        this.category.categories = Array.from(sections.values())
-          .sort((a, b) => (a.weight || 0) - (b.weight || 0));
-      }
-
-
       //
       // count child categories
       this.products.forEach(product => {
-        if (!this.childMap[product.belong.name]) {
-          this.childMap[product.belong.name] = 0;
+        if (!product.belong || !this.childMap[product.belong.name]) {
+          if (product.belong) {
+            this.childMap[product.belong.name] = 0;
+          }
         }
-        this.childMap[product.belong.name]++;
+        if (product.belong) {
+          this.childMap[product.belong.name]++;
+        }
       });
+
+      if (isTheme) {
+        const children = this.category.current.child || [];
+        this.themeSectionChips = children
+          .filter(child => this.childMap[child.name])
+          .map(child => ({ name: child.name, weight: child.weight || 0 }))
+          .sort((a, b) => a.weight - b.weight);
+      }
 
       //
       // set vendors after toggle of child category
