@@ -153,7 +153,15 @@ export class KngHUBComponent implements OnInit, OnDestroy {
       hub.pageOptions.themesFilter = '';
     }
     const pinned = hub.pageOptions.pinned || {};
-    const text = (value) => (value && typeof value === 'object') ? value : { fr: '', en: '' };
+    const text = (value) => {
+      if (value && typeof value === 'object') {
+        return value;
+      }
+      if (typeof value === 'string' && value.trim()) {
+        return { fr: value, en: value };
+      }
+      return { fr: '', en: '' };
+    };
     hub.pageOptions.pinned = {
       title: text(pinned.title),
       subtitle: text(pinned.subtitle)
