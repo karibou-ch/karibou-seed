@@ -192,7 +192,6 @@ div.home-header{
 kng-calendar  {
   @media (max-width: 899px) {
     padding: 1rem;
-    width: calc(100% - 2rem)!important;
   }
   .calendar-container{
     .calendar{
@@ -213,21 +212,24 @@ kng-calendar  {
 }
 
 .home-links {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: .5rem;
-  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
   margin: 1rem auto 0;
-  overflow-x: auto;
-  padding-bottom: .25rem;
+  width: 100%;
 
-  @media (max-width: 899px) {
-    width: calc(100% - 2rem);
-    padding: 0 1rem .25rem;
+  &[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  &::-webkit-scrollbar {
-    display: none;
+  &[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 899px) {
+    gap: 8px;
+    width: calc(100% - 2rem);
   }
 }
 
@@ -369,6 +371,191 @@ li.home-link-card {
 
   &.current {
     background-color: var(--link-soft);
+  }
+}
+
+// Universe cards only. menu-on-left reuses li.home-link-card and must keep its own rules.
+.home-links .home-link-card {
+  --badge-bg: var(--mdc-theme-primary-light);
+  --badge-fg: var(--mdc-theme-primary);
+  align-items: center;
+  background-color: var(--mdc-theme-surface, #ffffff);
+  border: 1px solid var(--mdc-theme-primary-light);
+  border-radius: 16px;
+  box-sizing: border-box;
+  color: var(--mdc-theme-text-primary-on-background);
+  flex: initial;
+  gap: 12px;
+  justify-content: flex-start;
+  min-height: 64px;
+  min-width: 0;
+  padding: 12px 16px;
+  text-decoration: none;
+  transition: border-color .2s ease;
+
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    border-color: color-mix(in srgb, var(--mdc-theme-ink) 12%, transparent);
+  }
+
+  &:hover {
+    background-color: var(--mdc-theme-surface, #ffffff);
+    border-color: var(--mdc-theme-primary-medium);
+  }
+
+  &.current {
+    background-color: var(--mdc-theme-colormix);
+    border: 1.5px solid var(--mdc-theme-primary);
+
+    &:hover {
+      background-color: var(--mdc-theme-colormix);
+      border-color: var(--mdc-theme-primary);
+    }
+  }
+
+  .home-link-badge {
+    align-items: center;
+    background-color: var(--badge-bg);
+    border-radius: 50%;
+    box-sizing: border-box;
+    color: var(--badge-fg);
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 40px;
+    justify-content: center;
+    width: 40px;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+      height: 20px;
+      line-height: 1;
+      width: 20px;
+    }
+  }
+
+  .home-link-copy {
+    flex: 1;
+    min-width: 0;
+    padding-left: 0;
+  }
+
+  h3 {
+    color: var(--mdc-theme-text-primary-on-background);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .label {
+    color: var(--mdc-theme-text-secondary-on-background);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-link-state {
+    align-items: center;
+    box-sizing: border-box;
+    color: var(--mdc-theme-text-icon-on-background);
+    display: inline-flex;
+    flex-shrink: 0;
+    justify-content: center;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+      height: 18px;
+      line-height: 1;
+      transition: transform .2s ease;
+      width: 18px;
+    }
+
+    &.is-current {
+      background-color: var(--mdc-theme-primary);
+      border-radius: 50%;
+      color: var(--mdc-theme-primary-text);
+      height: 24px;
+      width: 24px;
+
+      .material-symbols-outlined {
+        font-size: 15px;
+        height: 15px;
+        transform: none;
+        width: 15px;
+      }
+    }
+  }
+
+  &:hover .home-link-state:not(.is-current) {
+    color: var(--mdc-theme-primary);
+
+    .material-symbols-outlined {
+      transform: translateX(3px);
+    }
+  }
+
+  &.home-link-market.current {
+    --badge-bg: var(--mdc-theme-surface, #ffffff);
+  }
+
+  &.home-link-institution,
+  &.home-link-school {
+    --badge-bg: var(--mdc-theme-status-highlight-light);
+    --badge-fg: var(--mdc-theme-ink);
+
+    @supports (color: color-mix(in oklch, red 50%, blue)) {
+      --badge-fg: color-mix(in oklch, var(--mdc-theme-status-highlight) 45%, var(--mdc-theme-ink));
+    }
+  }
+
+  &.home-link-business,
+  &.home-link-buffet {
+    --badge-bg: var(--mdc-theme-secondary-light);
+    --badge-fg: var(--mdc-theme-secondary);
+  }
+
+  @media (max-width: 899px) and (min-width: 600px) {
+    padding: 10px 12px;
+
+    .home-link-badge {
+      height: 34px;
+      width: 34px;
+    }
+  }
+
+  @media (max-width: 599px) {
+    align-items: center;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+    min-height: 0;
+    padding: 10px 8px;
+    text-align: center;
+
+    .home-link-badge {
+      height: 36px;
+      width: 36px;
+    }
+
+    .home-link-copy {
+      align-items: center;
+      flex: 0 1 auto;
+    }
+
+    h3 {
+      font-size: 0.85rem;
+    }
+
+    .label,
+    .home-link-state:not(.is-current) {
+      display: none;
+    }
   }
 }
 

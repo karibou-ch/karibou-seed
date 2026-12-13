@@ -394,12 +394,27 @@ export class KngHomeComponent implements OnInit, OnDestroy {
       article: {},
       image: '',
       defaultUrl,
-      actived: this.$router.isActive(defaultUrl, false)
+      // isActive(url, false) reste vrai sur /home/institution et /home/business.
+      // Marché n'est courant que si aucun autre service du marché ne l'est.
+      actived: this.$router.isActive(defaultUrl, false) && !this.marketServices.some(service => service.actived)
     };
   }
 
   get marketServices(): ConfigServiceContent[] {
     return this.services.filter(service => service.name !== 'subscription');
+  }
+
+  serviceIcon(service:ConfigServiceContent): string {
+    switch (service && service.name) {
+      case 'institution':
+      case 'school':
+        return 'school';
+      case 'business':
+      case 'buffet':
+        return 'restaurant';
+      default:
+        return 'shopping_basket';
+    }
   }
 
   serviceMenu(service:ConfigServiceContent): string {
