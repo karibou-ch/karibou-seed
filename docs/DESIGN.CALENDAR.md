@@ -11,7 +11,7 @@ Tokens globaux : `src/styles/styles.scss`
 
 `.calendar-container` : `width: 100%; box-sizing: border-box; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch;`
 
-Sur la home, sous 900 px, `kng-calendar` garde `width: calc(100% - 2rem)`, comme `.home-links`. Le composant ne reçoit plus de fond, de padding ni de taille de cellule depuis la home.
+Sous 900 px, la largeur `calc(100% - 2rem)` est sur `:host` du calendrier, comme `.home-links`. La home n'ajoute pas de `padding` : avec la largeur déjà réduite, ce padding décale le calendrier par rapport aux cartes. La home ne force plus le fond, ni la taille des cellules.
 
 - **Titre (`h3`)** : `width: 100%; font-size: 1.25rem; font-weight: 600; line-height: 1.25; color: var(--mdc-theme-text-primary-on-background); margin: 16px 0 4px;`
 - **Carte jours (`.calendar`)** :
