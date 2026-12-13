@@ -204,7 +204,18 @@ export class KngCalendarComponent implements OnInit {
 
   ngAfterViewInit() {
     try {
-      document.querySelector('kng-calendar .calendar').scrollLeft = 80;
+      const scroller = document.querySelector('kng-calendar .calendar');
+      const selected = scroller && scroller.querySelector('.element.selected');
+      if (!(scroller instanceof HTMLElement) || !(selected instanceof HTMLElement)) {
+        return;
+      }
+      const left = selected.offsetLeft;
+      const right = left + selected.offsetWidth;
+      if (left < scroller.scrollLeft) {
+        scroller.scrollLeft = left;
+      } else if (right > scroller.scrollLeft + scroller.clientWidth) {
+        scroller.scrollLeft = right - scroller.clientWidth;
+      }
     } catch (e) {}
   }
 

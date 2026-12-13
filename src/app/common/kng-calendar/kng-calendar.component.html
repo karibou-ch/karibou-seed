@@ -11,21 +11,25 @@
     <!-- CALENDAR -->
     <div class="calendar">
       <div class="list">
-          <div class="element"
+          <button type="button" class="element"
           [class.selected]="day.equalsDate(currentShippingDay)"
           [class.disabled]="!isDayAvailable(day)"
+          [disabled]="!isDayAvailable(day)"
+          [attr.aria-pressed]="day.equalsDate(currentShippingDay) ? 'true' : 'false'"
           *ngFor="let day of currentWeek;let idx=index"
           (click)="doSetCurrentShippingDay($event,day,idx)">
             <!-- FIXME: day can be undefined -->
-            <div class="ei_Title">{{day|date:'EEE d':'':locale}}</div>
-        </div>
-        <div class="element last-minute"
+            <span class="ei_Title">{{day|date:'EEE':'':locale}}</span>
+            <span class="ei_Copy">{{day|date:'d':'':locale}}</span>
+        </button>
+        <button type="button" class="element last-minute"
              *ngIf="lastMinuteOption"
              [class.selected]="isLastMinuteSelected"
+             [attr.aria-pressed]="isLastMinuteSelected ? 'true' : 'false'"
              (click)="selectLastMinute()">
-          <div class="ei_Title" [innerHtml]="i18n.lastMinuteLabel"></div>
-          <div class="ei_Copy">🗲{{ lastMinuteTime }}h</div>
-        </div>
+          <span class="ei_Title" [innerHtml]="i18n.lastMinuteLabel"></span>
+          <span class="ei_Copy">🗲{{ lastMinuteTime }}h</span>
+        </button>
       </div>
     </div>
 
@@ -33,7 +37,7 @@
       <div class="label">{{label_switch_store}}
 
       </div>
-      <button class="goto" [routerLink]="['/store',displayHubSwitch.slug,'home']">{{displayHubSwitch.name}}​</button>
+      <button type="button" class="goto" [routerLink]="['/store',displayHubSwitch.slug,'home']">{{displayHubSwitch.name}}</button>
 
     </div>
 
