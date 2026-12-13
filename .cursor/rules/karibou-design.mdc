@@ -58,7 +58,7 @@ Leurs variantes:
 - `*-light`: fonds tres doux
 - `*-medium`: hover ou selection visible
 
-Exemple d'usage actuel: les cartes `home-link-market`, `home-link-school`, `home-link-buffet`.
+Les cartes d'univers (`home-link-market`, `home-link-school` / `institution`, `home-link-buffet` / `business`) ne portent plus ces couleurs sur la bordure. Le repère reste sur la pastille d'icône : `primary` pour le marché, `status-highlight` pour les collectivités, `secondary` pour les buffets.
 
 ## Couleurs Semantiques
 

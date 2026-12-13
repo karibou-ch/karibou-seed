@@ -34,18 +34,21 @@
 </div>
 
 <!-- HOME LINKS -->
-<div class="home-links" [hidden]="availableSearch">
+<div class="home-links" [hidden]="availableSearch" [attr.data-count]="marketServices.length + 1">
   <a class="home-link-card home-link-market"
        [class.current]="marketService.actived"
        [attr.aria-current]="marketService.actived ? 'page' : null"
        [routerLink]="marketService.defaultUrl">
+    <span class="home-link-badge">
+      <span class="material-symbols-outlined" aria-hidden="true">shopping_basket</span>
+    </span>
     <div class="home-link-copy">
       <h3>{{serviceMenu(marketService)}}</h3>
       <div class="label">{{serviceText(marketService)}}</div>
     </div>
-    <div class="home-link-action">
-      <span class="btn goto">{{marketService.actived ? 'ici' : 'Visiter'}}</span>
-    </div>
+    <span class="home-link-state" [class.is-current]="marketService.actived">
+      <span class="material-symbols-outlined" aria-hidden="true">{{marketService.actived ? 'check' : 'arrow_forward'}}</span>
+    </span>
   </a>
   <a class="home-link-card"
        *ngFor="let service of marketServices; trackBy: trackByServiceName"
@@ -53,13 +56,16 @@
        [class.current]="service.actived"
        [attr.aria-current]="service.actived ? 'page' : null"
        [routerLink]="service.defaultUrl">
+    <span class="home-link-badge">
+      <span class="material-symbols-outlined" aria-hidden="true">{{serviceIcon(service)}}</span>
+    </span>
     <div class="home-link-copy">
       <h3>{{serviceMenu(service)}}</h3>
       <div class="label">{{serviceText(service)}}</div>
     </div>
-    <div class="home-link-action">
-      <span class="btn goto">{{service.actived ? 'ici' : 'Visiter'}}</span>
-    </div>
+    <span class="home-link-state" [class.is-current]="service.actived">
+      <span class="material-symbols-outlined" aria-hidden="true">{{service.actived ? 'check' : 'arrow_forward'}}</span>
+    </span>
   </a>
 </div>
 
