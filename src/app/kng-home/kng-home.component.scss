@@ -50,7 +50,7 @@ div.home-header{
     background-color: var(--mdc-theme-appbar-light);
     flex: 1;
     @media (min-width: 768px) {
-      margin-left: .25rem;
+      margin: 1rem 0 1rem .25rem;
     }
 
     ul{
@@ -189,34 +189,18 @@ div.home-header{
 
 }
 
-kng-calendar  {
+kng-calendar {
   @media (max-width: 899px) {
     padding: 1rem;
   }
-  .calendar-container{
-    .calendar{
-      background-color: var(--mdc-theme-appbar-light)!important;
-      padding: 10px;
-      flex:1;
-    }
-
-    .calendar .list .element {
-      width: 45px;
-      height: 55px;
-    }
-
-
-  }
-
-
 }
 
 .home-links {
   box-sizing: border-box;
   display: grid;
   gap: 12px;
-  grid-template-columns: minmax(0, 1fr);
-  margin: 1rem auto 0;
+  margin: 16px auto 4px;
+  padding: 0;
   width: 100%;
 
   &[data-count="2"] {
@@ -389,16 +373,16 @@ li.home-link-card {
   justify-content: flex-start;
   min-height: 64px;
   min-width: 0;
-  padding: 12px 16px;
+  padding: 12px 14px;
   text-decoration: none;
-  transition: border-color .2s ease;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
 
   @supports (color: color-mix(in srgb, red 50%, blue)) {
-    border-color: color-mix(in srgb, var(--mdc-theme-ink) 12%, transparent);
+    border-color: color-mix(in srgb, var(--mdc-theme-ink) 11%, transparent);
   }
 
-  &:hover {
-    background-color: var(--mdc-theme-surface, #ffffff);
+  &:hover:not(.current) {
+    background-color: var(--mdc-theme-primary-light);
     border-color: var(--mdc-theme-primary-medium);
   }
 
@@ -409,6 +393,22 @@ li.home-link-card {
     &:hover {
       background-color: var(--mdc-theme-colormix);
       border-color: var(--mdc-theme-primary);
+    }
+  }
+
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    &:hover:not(.current) {
+      background-color: color-mix(in srgb, var(--mdc-theme-colormix) 45%, #ffffff);
+      border-color: color-mix(in srgb, var(--mdc-theme-primary) 35%, transparent);
+    }
+
+    &.current {
+      border-color: color-mix(in srgb, var(--mdc-theme-primary) 55%, transparent);
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--mdc-theme-primary) 10%, transparent);
+
+      &:hover {
+        border-color: color-mix(in srgb, var(--mdc-theme-primary) 55%, transparent);
+      }
     }
   }
 
@@ -426,6 +426,7 @@ li.home-link-card {
 
     .material-symbols-outlined {
       font-size: 20px;
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
       height: 20px;
       line-height: 1;
       width: 20px;
@@ -454,7 +455,7 @@ li.home-link-card {
     font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.25;
-    margin: 0;
+    margin: 2px 0 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -472,7 +473,7 @@ li.home-link-card {
       font-size: 18px;
       height: 18px;
       line-height: 1;
-      transition: transform .2s ease;
+      transition: transform .18s ease, color .18s ease;
       width: 18px;
     }
 
@@ -484,10 +485,11 @@ li.home-link-card {
       width: 24px;
 
       .material-symbols-outlined {
-        font-size: 15px;
-        height: 15px;
+        font-size: 16px;
+        font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+        height: 16px;
         transform: none;
-        width: 15px;
+        width: 16px;
       }
     }
   }
@@ -500,24 +502,41 @@ li.home-link-card {
     }
   }
 
-  &.home-link-market.current {
-    --badge-bg: var(--mdc-theme-surface, #ffffff);
+  &.home-link-market {
+    --badge-bg: var(--mdc-theme-primary-light);
+    --badge-fg: var(--mdc-theme-primary);
+
+    @supports (color: color-mix(in srgb, red 50%, blue)) {
+      --badge-bg: color-mix(in srgb, var(--mdc-theme-primary) 11%, #ffffff);
+    }
+
+    &.current {
+      --badge-bg: #ffffff;
+    }
   }
 
   &.home-link-institution,
   &.home-link-school {
-    --badge-bg: var(--mdc-theme-status-highlight-light);
+    --badge-bg: #faf3de;
     --badge-fg: var(--mdc-theme-ink);
 
+    @supports (color: color-mix(in srgb, red 50%, blue)) {
+      --badge-bg: color-mix(in srgb, var(--mdc-theme-status-highlight) 22%, #fff8ec);
+    }
+
     @supports (color: color-mix(in oklch, red 50%, blue)) {
-      --badge-fg: color-mix(in oklch, var(--mdc-theme-status-highlight) 45%, var(--mdc-theme-ink));
+      --badge-fg: color-mix(in oklch, var(--mdc-theme-status-highlight) 38%, var(--mdc-theme-ink));
     }
   }
 
   &.home-link-business,
   &.home-link-buffet {
-    --badge-bg: var(--mdc-theme-secondary-light);
+    --badge-bg: #f6e8ec;
     --badge-fg: var(--mdc-theme-secondary);
+
+    @supports (color: color-mix(in srgb, red 50%, blue)) {
+      --badge-bg: color-mix(in srgb, var(--mdc-theme-secondary) 11%, #ffffff);
+    }
   }
 
   @media (max-width: 899px) and (min-width: 600px) {
@@ -536,6 +555,7 @@ li.home-link-card {
     justify-content: center;
     min-height: 0;
     padding: 10px 8px;
+    position: relative;
     text-align: center;
 
     .home-link-badge {
@@ -546,15 +566,71 @@ li.home-link-card {
     .home-link-copy {
       align-items: center;
       flex: 0 1 auto;
+      max-width: 100%;
+      width: 100%;
     }
 
     h3 {
       font-size: 0.85rem;
+      max-width: 100%;
     }
 
     .label,
     .home-link-state:not(.is-current) {
       display: none;
+    }
+
+    .home-link-state.is-current {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #181818;
+    border-color: rgba(255, 255, 255, 0.12);
+
+    h3 {
+      color: var(--mdc-theme-appbar-text);
+    }
+
+    .label,
+    .home-link-state:not(.is-current) {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    @supports (color: color-mix(in srgb, red 50%, blue)) {
+      .label,
+      .home-link-state:not(.is-current) {
+        color: color-mix(in srgb, var(--mdc-theme-appbar-text) 72%, transparent);
+      }
+    }
+
+    &:hover:not(.current) {
+      background-color: #222222;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    &.current,
+    &.current:hover {
+      background-color: #181818;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+
+    @supports (color: color-mix(in srgb, red 50%, blue)) {
+      &:hover:not(.current) {
+        background-color: color-mix(in srgb, var(--mdc-theme-colormix) 45%, #181818);
+        border-color: color-mix(in srgb, var(--mdc-theme-primary) 35%, transparent);
+      }
+
+      &.current,
+      &.current:hover {
+        background-color: color-mix(in srgb, var(--mdc-theme-primary) 22%, #181818);
+        border-color: color-mix(in srgb, var(--mdc-theme-primary) 60%, transparent);
+        box-shadow: none;
+      }
     }
   }
 }
