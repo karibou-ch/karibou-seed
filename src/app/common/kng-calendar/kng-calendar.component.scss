@@ -5,6 +5,10 @@
   height: 100%;
   display: block;
 
+  @media (max-width: 899px) {
+    width: calc(100% - 2rem);
+  }
+
 }
 .calendar-container{
   width: 100%;
