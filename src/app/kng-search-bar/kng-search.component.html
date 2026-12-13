@@ -11,7 +11,7 @@
 
   <!-- THEMES -->
   <div class="themes" [hidden]="!showThemes">
-    <div class="" *ngFor="let theme of themes" (click)="doSearch(theme.name)">
+    <div class="" *ngFor="let theme of themes" (mousedown)="$event.preventDefault()" (click)="doOpen(theme)">
       <span>{{theme.name}} </span>
     </div>
   </div>

@@ -54,6 +54,7 @@ export class ProductListComponent implements OnInit {
 
   password: string;
   user: User;
+  private allCategories: Category[] = [];
   category: {
     slug: string;
     categories: Category[];
@@ -72,6 +73,7 @@ export class ProductListComponent implements OnInit {
   childSub$;
   private shippingSub: SubscriptionLike;
   childMap: any;
+  themeSectionChips: any[] = [];
   scrollDirection: number;
   scrollToCategory: string;
   scrollStickedToolbar: boolean;
@@ -124,7 +126,8 @@ export class ProductListComponent implements OnInit {
     const loader = this.$route.snapshot.parent.data.loader;
     this.config = loader[0];
     this.user = loader[1];
-    this.category.categories = loader[2];
+    this.allCategories = (loader[2] || []).slice();
+    this.category.categories = this.allCategories.slice();
     this.activeMenu = true;
     this.getNextPage.bind(this);
     this.scrollDirection = 0;
@@ -328,6 +331,7 @@ export class ProductListComponent implements OnInit {
 
   async ngOnInit() {
     const category = this.$route.snapshot.params['category'];
+    const theme = this.$route.snapshot.params['theme'];
     const shopname = this.$route.snapshot.params['shop'];
 
 
@@ -354,6 +358,11 @@ export class ProductListComponent implements OnInit {
       this.category.current.description =this.config.shared.business.h[this.locale];
       document.title = this.category.current.name;
       this.productsByAttribute('business');
+    }
+
+    else if(theme) {
+      // FIXME: route /home/theme/:slug. En attendant /home/category/:slug.
+      this.productsByCategory(theme);
     }
 
     //
@@ -441,6 +450,12 @@ export class ProductListComponent implements OnInit {
   //
   // return a child category IFF a product is refers to it
   getChildCategory(category: Category) {
+    if((category as any)?.type === 'theme') {
+      return this.themeSectionChips;
+    }
+    if(!category || !Array.isArray(category.child)) {
+      return [];
+    }
     if(!category.child.length || this.category.categories.length > 1) {
       return (this.products.length)? (this.category.categories as Category[]):[];
     }
@@ -556,20 +571,33 @@ export class ProductListComponent implements OnInit {
 
 
     this.selections = [];
+    this.childMap = {};
     const when = (this.$cart.getCurrentShippingDay()|| this.$calendar.nextShippingDay(this.user,this.hub)) as Date;
     this.options.hub = this.store;
     this.options.when = when.toISOString();
-    this.options.bundle = false;
     this.options.business = false;
+    delete (this.options as any).theme;
 
     this.options.lastMinute = this.$cart.isCurrentShippingLastMinute();
 
 
     this.category.slug = category;
-    this.category.current = this.category.categories.find(cat => cat.slug == category);
+    this.category.current = this.allCategories.find(cat => cat.slug == category);
+    if(!this.category.current) {
+      this.products = [];
+      this.cdr.markForCheck();
+      return;
+    }
+    const isTheme = (this.category.current as any).type === 'theme';
     this.category.categories = [this.category.current];
-    this.bgStyle = 'url(' + this.category.current.cover + ')';
+    this.themeSectionChips = [];
+    this.bgStyle = 'url(' + (this.category.current.cover || '') + ')';
     document.title = this.category.current.name;
+    if(isTheme) {
+      delete (this.options as any).bundle;
+    } else {
+      this.options.bundle = false;
+    }
 
     //
     // old google reference goes wrong
@@ -584,19 +612,54 @@ export class ProductListComponent implements OnInit {
 
     this.$product.findByCategory(category, this.options).subscribe((products: Product[]) => {
       //
-      // sort product and fork selection
-      this.cache.products = this.products = products.sort(this.sortProducts);
-      this.selections = this.products.filter(product => product.attributes.home);
-
+      // Un thème garde l'ordre du corpus (section, pinned, rank).
+      // attributes.home est pinned pour cette réponse, pas une valeur MongoDB.
+      this.cache.products = this.products = isTheme ? (products || []) : products.sort(this.sortProducts);
+      this.selections = this.products.filter(product => product.attributes && product.attributes.home);
 
       //
       // count child categories
       this.products.forEach(product => {
-        if (!this.childMap[product.belong.name]) {
-          this.childMap[product.belong.name] = 0;
+        if (!product.belong || !this.childMap[product.belong.name]) {
+          if (product.belong) {
+            this.childMap[product.belong.name] = 0;
+          }
         }
-        this.childMap[product.belong.name]++;
+        if (product.belong) {
+          this.childMap[product.belong.name]++;
+        }
       });
+
+      if (isTheme) {
+        const weightByName = new Map<string, number>();
+        (this.category.current.child || []).forEach(child => {
+          if (child && child.name) {
+            weightByName.set(child.name, child.weight || 0);
+          }
+        });
+        let maxChildWeight = 0;
+        weightByName.forEach(weight => {
+          if (weight > maxChildWeight) {
+            maxChildWeight = weight;
+          }
+        });
+        const chips = new Map<string, number>();
+        this.products.forEach(product => {
+          const name = (product.belong && product.belong.name) || (product.categories && product.categories.name);
+          if (!name || chips.has(name)) {
+            return;
+          }
+          // Child weights and category weights are different scales.
+          // Unlisted sections stay after every configured child.
+          const weight = weightByName.has(name)
+            ? weightByName.get(name)
+            : maxChildWeight + 1 + ((product.categories && product.categories.weight) || 0);
+          chips.set(name, weight);
+        });
+        this.themeSectionChips = Array.from(chips.entries())
+          .map(([name, weight]) => ({ name, weight }))
+          .sort((a, b) => a.weight - b.weight);
+      }
 
       //
       // set vendors after toggle of child category
