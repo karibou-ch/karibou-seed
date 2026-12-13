@@ -190,10 +190,6 @@ div.home-header{
 }
 
 kng-calendar  {
-  @media (max-width: 899px) {
-    padding: 1rem;
-    width: calc(100% - 2rem)!important;
-  }
   .calendar-container{
     .calendar{
       background-color: var(--mdc-theme-appbar-light)!important;
