@@ -215,9 +215,17 @@ kng-calendar  {
   box-sizing: border-box;
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   margin: 1rem auto 0;
   width: 100%;
+
+  &[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
   @media (max-width: 899px) {
     gap: 8px;
@@ -547,61 +555,6 @@ li.home-link-card {
     .label,
     .home-link-state:not(.is-current) {
       display: none;
-    }
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .home-links .home-link-card {
-    background-color: #181818;
-    border-color: rgba(255, 255, 255, 0.12);
-
-    h3,
-    .label,
-    .home-link-state:not(.is-current) {
-      color: var(--mdc-theme-primary-text);
-    }
-
-    .label,
-    .home-link-state:not(.is-current) {
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    @supports (color: color-mix(in srgb, red 50%, blue)) {
-      .label,
-      .home-link-state:not(.is-current) {
-        color: color-mix(in srgb, var(--mdc-theme-primary-text) 72%, transparent);
-      }
-    }
-
-    &:hover {
-      background-color: #181818;
-      border-color: var(--mdc-theme-primary-medium);
-    }
-
-    &.current {
-      border-color: var(--mdc-theme-primary-medium);
-
-      &:hover {
-        border-color: var(--mdc-theme-primary-medium);
-      }
-    }
-
-    @supports (color: color-mix(in srgb, red 50%, blue)) {
-      background-color: color-mix(in srgb, var(--mdc-theme-ink) 6%, #181818);
-
-      &:hover {
-        background-color: color-mix(in srgb, var(--mdc-theme-ink) 6%, #181818);
-      }
-
-      &.current,
-      &.current:hover {
-        background-color: color-mix(in srgb, var(--mdc-theme-primary) 22%, #181818);
-      }
-
-      &.home-link-market.current {
-        --badge-bg: color-mix(in srgb, var(--mdc-theme-primary) 30%, #181818);
-      }
     }
   }
 }
