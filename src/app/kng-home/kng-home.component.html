@@ -34,7 +34,7 @@
 </div>
 
 <!-- HOME LINKS -->
-<div class="home-links" [hidden]="availableSearch">
+<div class="home-links" [hidden]="availableSearch" [attr.data-count]="marketServices.length + 1">
   <a class="home-link-card home-link-market"
        [class.current]="marketService.actived"
        [attr.aria-current]="marketService.actived ? 'page' : null"
