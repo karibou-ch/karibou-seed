@@ -5,8 +5,7 @@
   height: 100%;
   display: block;
 
-  // Mobile ≤599 et tablette ≤1199. Desktop ≥1200 reste à 100%.
-  @media (max-width: 1199px) {
+  @media (max-width: 899px) {
     width: calc(100% - 2rem);
   }
 
