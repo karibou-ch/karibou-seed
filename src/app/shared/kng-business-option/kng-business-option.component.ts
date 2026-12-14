@@ -305,14 +305,16 @@ export class KngBusinessOptionComponent implements OnInit, OnDestroy {
         return resolve(false);
       }
       this.isRunning = true;
+      let rawResponse = '';
       this.$assistant.chat(params).subscribe(message=> {
-
-        this.formError += message.text;
+        rawResponse += message.text || '';
+        const cleaned = rawResponse
+          .replace(/<step>[\s\S]*?<\/step>\s*/gi, '')
+          .replace(/<step>[\s\S]*$/i, '');
         if(!this.isValid){
-          this.isValid = this.formError.includes('[ok]');
+          this.isValid = cleaned.includes('[ok]');
         }
-        this.formError = this.formError.replace(/\[?\[ok\]\]?/gi,'');
-        //this.formError = this.formError.replace(/\[?\[OK\]\]?/gi,'').replace("<thinking>","<section class='thinking'>").replace("</thinking>","</section>")
+        this.formError = cleaned.replace(/\[?\[ok\]\]?/gi,'');
         this.$cdr.markForCheck();
       },(err)=> {
         this.isRunning = false;

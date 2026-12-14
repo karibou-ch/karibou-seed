@@ -238,7 +238,8 @@ export class KngAssistantComponent implements OnInit {
       const params = {agent:this.agent,clear:(!!clear),hub:this.store};
       this.messages = await this.$assistant.history(params).toPromise() as AssistantMessage[];
       this.messages = this.messages.filter(filterMessage).map(message => {
-        const content = (message.content||'').replace(/\(\([0-9]*\)\)/gm,'')
+        const content = this.stripSteps(message.content || '').replace(/\(\([0-9]*\)\)/gm, '');
+        message.content = content;
         message.html = this.markdownRender(content);
         message.assistant = false;
         message.running = false;
@@ -320,13 +321,14 @@ export class KngAssistantComponent implements OnInit {
     }
     this.assistant.emit(state);
 
+    let rawContent = '';
     this.isAssistantRuning = this.$assistant.chat(params).subscribe(chunk => {
       setTimeout(()=> {
         assistant.assistant = true;
         assistant.audio = false;
-        assistant.content += chunk.text||'';
+        rawContent += chunk.text || '';
         assistant.tool = chunk.tool;
-        assistant.content = assistant.content.replace(/\(\([0-9]*\)\)/gm,'')
+        assistant.content = this.stripSteps(rawContent).replace(/\(\([0-9]*\)\)/gm, '');
 
         assistant.html = this.markdownRender(assistant.content);
         state.message = assistant;
@@ -370,6 +372,13 @@ export class KngAssistantComponent implements OnInit {
     //
     // auto close on exit
     this.subscription$.add(this.isAssistantRuning);
+  }
+
+  // Filtre les blocs <step>...</step> (et balise ouverte en cours de stream) émis par agentic-api.
+  private stripSteps(text: string): string {
+    return (text || '')
+      .replace(/<step>[\s\S]*?<\/step>\s*/gi, '')
+      .replace(/<step>[\s\S]*$/i, '');
   }
 
   //
