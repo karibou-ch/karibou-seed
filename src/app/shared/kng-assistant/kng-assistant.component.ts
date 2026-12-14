@@ -75,7 +75,7 @@ export class KngAssistantComponent implements OnInit {
   isAssistantRuning: Subscription;
   messages:AssistantMessage[];
   tokensLimit= 16000;
-  showPinnedProducts:boolean;
+  showPinnedProducts = true;
   error:string;
   markdown:any;
   audioDetected: boolean|undefined;
