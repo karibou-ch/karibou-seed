@@ -134,7 +134,7 @@
           <p>{{ label.audio_support_contact }}</p>
         </div>
       </kng-audio-note-enhanced>
-      <p class="support-detail">{{ label.audio_support_topics }}</p>
+      <p class="support-detail" *ngIf="label.audio_support_topics">{{ label.audio_support_topics }}</p>
       <div class="audio-contact" *ngIf="!isAuthencated">
         <label for="audio-contact">{{label.audio_support_anonymous}}</label>
         <input id="audio-contact" type="text" [(ngModel)]="audioContact"
