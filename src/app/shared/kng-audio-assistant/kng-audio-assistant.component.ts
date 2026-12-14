@@ -304,21 +304,28 @@ export class KngAudioAssistantComponent implements OnInit {
     }
     params.body = body;
     this.$cdr.markForCheck();
-    let streamTxt = '', attach='';
+    let streamTxt = '', rawStream = '', attach = '';
+    const stripSteps = (text: string) => (text || '')
+      .replace(/<step>[\s\S]*?<\/step>\s*/gi, '')
+      .replace(/<step>[\s\S]*$/i, '');
     this.$assistant.chat(params).subscribe((content) => {
       console.log('content', content.text);
       if(content.tool && content.tool.length) {
         this.onData.emit(content.tool);
       }
 
-      const indexOfSku = content.text.indexOf('---')
-      if(endprint||indexOfSku>-1) {
-        attach+=content.text;
-        streamTxt+=content.text.substring(0,indexOfSku);
-        endprint=true;
-        return
+      rawStream += content.text || '';
+      const cleanAll = stripSteps(rawStream)
+        .replace('**traitement...**', '')
+        .replace(query, '');
+      const indexOfSku = cleanAll.indexOf('---');
+      if (endprint || indexOfSku > -1) {
+        attach = indexOfSku > -1 ? cleanAll.substring(indexOfSku) : cleanAll;
+        streamTxt = indexOfSku > -1 ? cleanAll.substring(0, indexOfSku) : streamTxt;
+        endprint = true;
+        return;
       }
-      streamTxt+=(content.text.replace('**traitement...**','').replace(query,''));
+      streamTxt = cleanAll;
 
       this.$cdr.markForCheck()
     }, err => {
