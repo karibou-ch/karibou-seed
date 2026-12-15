@@ -281,6 +281,18 @@ export class KngHomeComponent implements OnInit, OnDestroy {
     return this.hubPageOptions.minimal;
   }
 
+  get pinnedHomeActive(): boolean {
+    const home = this.hubPageOptions.home;
+    const pinned = home && home.pinned;
+    if (pinned == null) {
+      return true;
+    }
+    if (typeof pinned === 'boolean') {
+      return pinned !== false;
+    }
+    return pinned.active !== false;
+  }
+
 
   get isJamesAvailable() {
     if(!this.user) {
