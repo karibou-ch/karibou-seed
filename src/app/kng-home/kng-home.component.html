@@ -97,7 +97,7 @@
 
 
 <!-- MOBILE SEARCH  -->
-<kng-search class="home" [hidden]="isMinimal" [themes]="themes" [class.active]="availableSearch"></kng-search>
+<kng-search class="home" [hidden]="isMinimal" [themes]="homeThemes" [class.active]="availableSearch"></kng-search>
 
 <!-- CATEGORY -->
 <!-- FIXED SIZE -->
@@ -159,7 +159,7 @@
   </div>
 
   <!-- SEARH -->
-  <kng-search-bar [hidden]="isMinimal" [themes]="themes" [class.active]="availableSearch"></kng-search-bar>
+  <kng-search-bar [hidden]="isMinimal" [themes]="homeThemes" [class.active]="availableSearch"></kng-search-bar>
 
   <!-- THEMES -->
 
@@ -262,7 +262,7 @@
     <li class="menu-section-title hide-sm">
       <b>Les thèmes</b>
     </li>
-    <li [routerLink]="['/store',store,'home','category',theme.slug]"
+    <li [routerLink]="['/store',store,'home','theme',theme.slug]"
         class="subs-item"
         *ngFor="let theme of themes; trackBy: trackByThemeSlug">
       <span>{{theme.name}}</span>

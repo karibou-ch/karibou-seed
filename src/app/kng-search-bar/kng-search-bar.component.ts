@@ -147,14 +147,13 @@ export class KngSearchBarComponent implements OnInit {
     this.isSearchFocused = false;
   }
 
-  // FIXME: /home/theme/:slug. En attendant /home/category/:slug.
   doOpen(theme: Category) {
     this.isSearchFocused = false;
     const store = this.$navigation.store;
     if(!theme || !theme.slug || !store) {
       return;
     }
-    this.router.navigate(['/store', store, 'home', 'category', theme.slug]);
+    this.router.navigate(['/store', store, 'home', 'theme', theme.slug]);
   }
 
   doClear() {
