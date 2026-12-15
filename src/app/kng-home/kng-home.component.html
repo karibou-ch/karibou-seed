@@ -257,14 +257,13 @@
     </li>
   </ul>
 
-  <!-- THEMES (hidden in prod while not ready): FIXME route /home/theme/:slug -->
-  <ul *ngIf="themes.length" hidden>
+  <ul *ngIf="menuThemes.length">
     <li class="menu-section-title hide-sm">
       <b>Les thèmes</b>
     </li>
     <li [routerLink]="['/store',store,'home','theme',theme.slug]"
         class="subs-item"
-        *ngFor="let theme of themes; trackBy: trackByThemeSlug">
+        *ngFor="let theme of menuThemes; trackBy: trackByThemeSlug">
       <span>{{theme.name}}</span>
     </li>
   </ul>
