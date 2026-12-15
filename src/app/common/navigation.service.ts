@@ -153,6 +153,15 @@ export class KngNavigationStateService  {
     //
     // group menu
     const menus = config.shared.menu || [];
+    if (!menus.some(menu => menu.group === 'admin' && menu.url === '/admin/corpus')) {
+      menus.push({
+        name: { fr: 'Thèmes', en: 'Themes' },
+        weight: 4,
+        group: 'admin',
+        url: '/admin/corpus',
+        active: true
+      });
+    }
     menus.forEach(menu => {
       if (!this.menu[menu.group]) {
         this.menu[menu.group] = [];

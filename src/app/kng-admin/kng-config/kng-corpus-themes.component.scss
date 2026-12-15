@@ -1,0 +1,12 @@
+.dates,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 15px;
+}
+
+.dates mdc-text-field {
+  width: 220px;
+}

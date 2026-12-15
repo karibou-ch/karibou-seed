@@ -19,6 +19,7 @@ import { KngConfigComponent,
 import { AdminMdcModule } from './admin-mdc.module';
 import { KngHUBComponent, KngHUBManagerComponent, KngInformationCfgComponent } from './kng-config/kng-hub.component';
 import { KngConfigInputComponent } from './kng-config/kng-config-input.component';
+import { KngCorpusThemesComponent, KngCorpusTextDlgComponent } from './kng-config/kng-corpus-themes.component';
 import { KngDepositDlgComponent, KngDepositComponent } from './kng-config/kng-deposit.component';
 import { KngUploadcareComponent, KngMediaComponent } from './kng-uploadcare';
 
@@ -28,6 +29,7 @@ const routes: Routes = [
   { path: 'cat', component: KngCategoriesComponent },
   { path: 'category', component: KngCategoriesComponent },
   { path: 'config', component: KngConfigComponent },
+  { path: 'corpus', component: KngCorpusThemesComponent },
   { path: 'information', component: KngInformationCfgComponent },
   { path: 'welcome', component: KngWelcomeCfgComponent },
   { path: 'main-hub', component: KngHUBComponent },
@@ -60,6 +62,8 @@ const routing: ModuleWithProviders<RouterModule> = RouterModule.forChild(routes)
   ],
   declarations: [
     KngConfigInputComponent,
+    KngCorpusThemesComponent,
+    KngCorpusTextDlgComponent,
     KngCategoriesComponent,
     KngConfigComponent,
     KngHUBComponent,
