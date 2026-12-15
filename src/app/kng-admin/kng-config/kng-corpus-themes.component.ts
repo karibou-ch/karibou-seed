@@ -7,14 +7,11 @@ import { i18n } from '../../common';
   selector: 'kng-corpus-text-dlg',
   styles: [`
     mdc-dialog-surface {
-      min-width: 900px;
-      width: 900px;
       min-height: 600px;
-      max-width: 900px;
     }
   `],
   template: `
-    <mdc-dialog>
+    <mdc-dialog class="corpus-text">
       <mdc-dialog-surface>
         <mdc-dialog-title>{{ title }}</mdc-dialog-title>
         <mdc-dialog-content>

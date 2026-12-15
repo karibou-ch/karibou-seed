@@ -48,7 +48,12 @@
 
 @media (min-width: 592px) {
   .mdc-dialog .mdc-dialog__surface {
-      max-width:900px
+      max-width:560px
+  }
+
+  .mdc-dialog.corpus-text .mdc-dialog__surface {
+      max-width:900px;
+      width:900px
   }
 }
 
