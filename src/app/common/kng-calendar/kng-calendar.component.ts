@@ -214,12 +214,12 @@ export class KngCalendarComponent implements OnInit {
       if (!(scroller instanceof HTMLElement) || !(selected instanceof HTMLElement)) {
         return;
       }
-      const left = selected.offsetLeft;
-      const right = left + selected.offsetWidth;
-      if (left < scroller.scrollLeft) {
-        scroller.scrollLeft = left;
-      } else if (right > scroller.scrollLeft + scroller.clientWidth) {
-        scroller.scrollLeft = right - scroller.clientWidth;
+      const scrollerRect = scroller.getBoundingClientRect();
+      const selectedRect = selected.getBoundingClientRect();
+      if (selectedRect.left < scrollerRect.left) {
+        scroller.scrollLeft -= scrollerRect.left - selectedRect.left;
+      } else if (selectedRect.right > scrollerRect.right) {
+        scroller.scrollLeft += selectedRect.right - scrollerRect.right;
       }
     } catch (e) {}
   }
