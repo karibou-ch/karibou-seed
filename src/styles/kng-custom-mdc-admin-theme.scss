@@ -52,8 +52,8 @@
   }
 
   .mdc-dialog.corpus-text .mdc-dialog__surface {
-      max-width:900px;
-      width:900px
+      width:min(900px, calc(100% - 32px));
+      max-width:calc(100% - 32px)
   }
 }
 
