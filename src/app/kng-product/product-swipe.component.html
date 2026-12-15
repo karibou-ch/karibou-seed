@@ -2,7 +2,8 @@
   class="selected"
   [class.header-strong]="isStrongHeader"
   [class.header-light]="isLightHeader"
-  [class.is-theme]="isThemeMode">
+  [class.is-theme]="isThemeMode"
+  [style.--mdc-theme-primary]="forcedPrimary">
   <ng-content></ng-content>
 
   <section class="swipe-header">

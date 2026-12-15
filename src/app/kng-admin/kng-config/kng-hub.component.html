@@ -150,6 +150,17 @@
   <kng-config-input clazz="config" label="Nombre de catégories" name="pageOptions.maxcat" format="text"
                     [(ngModel)]="currentHub.pageOptions.maxcat" min="8"></kng-config-input>
 
+  <h3>Les épinglés</h3>
+  <hr class="dashed"/>
+  <kng-config-input clazz="config" label="Actif" name="pageOptions.home.pinned.active" format="checkbox"
+                    [(ngModel)]="$any(currentHub.pageOptions).home.pinned.active"></kng-config-input>
+
+  <kng-config-input clazz="config" label="Titre" name="pageOptions.home.pinned.title" format="text"
+                    [(ngModel)]="$any(currentHub.pageOptions).home.pinned.title[$i18n.locale]"></kng-config-input>
+
+  <kng-config-input clazz="config" label="Sous-titre" name="pageOptions.home.pinned.subtitle" format="area"
+                    [(ngModel)]="$any(currentHub.pageOptions).home.pinned.subtitle[$i18n.locale]"></kng-config-input>
+
   <!-- HUB Links -->
   <h3 >Links </h3>
   <hr class="dashed"/>

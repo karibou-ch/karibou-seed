@@ -18,6 +18,7 @@ export const childrenRoute: Route[] = [
   { path: 'category/:category', component: ProductListComponent },
   { path: 'theme/:theme', component: ProductListComponent },
   { path: 'category', pathMatch: 'full', redirectTo: '' },
+  { path: 'theme', pathMatch: 'full', redirectTo: '' },
   { path: '', pathMatch: 'full', redirectTo: '' }
 ];
 

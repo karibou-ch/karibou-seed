@@ -116,6 +116,7 @@ export class KngHUBComponent implements OnInit, OnDestroy {
     this.$hub.get(hubSlug).subscribe(hub => {
       this.initHub(hub);
       Object.assign(this.currentHub, hub);
+      this.ensurePageOptions(this.currentHub);
     }, (err) => this.$snack.open(err.error, 'OK'));
 
     this.$hub.list().subscribe(hubs => {
@@ -133,6 +134,34 @@ export class KngHUBComponent implements OnInit, OnDestroy {
   //   this._codeMirror = require('codemirror');
   //   return this._codeMirror;
   // }
+
+  ensurePageOptions(hub) {
+    if (!hub) {
+      return;
+    }
+    hub.pageOptions = hub.pageOptions || {};
+    const legacy = hub.pageOptions.pinned && typeof hub.pageOptions.pinned === 'object' ? hub.pageOptions.pinned : {};
+    const home = hub.pageOptions.home && typeof hub.pageOptions.home === 'object' ? hub.pageOptions.home : {};
+    const pinned = home.pinned && typeof home.pinned === 'object' ? home.pinned : {};
+    const text = (value) => {
+      if (value && typeof value === 'object') {
+        return value;
+      }
+      if (typeof value === 'string' && value.trim()) {
+        return { fr: value, en: value };
+      }
+      return { fr: '', en: '' };
+    };
+    const active = typeof home.pinned === 'boolean' ? home.pinned : pinned.active !== false;
+    hub.pageOptions.home = Object.assign({}, home, {
+      pinned: {
+        active: active,
+        title: text(pinned.title || legacy.title),
+        subtitle: text(pinned.subtitle || legacy.subtitle)
+      }
+    });
+    delete hub.pageOptions.pinned;
+  }
 
   addContent() {
     this.currentHub.home.content.push({
@@ -217,6 +246,7 @@ export class KngHUBComponent implements OnInit, OnDestroy {
         this.$snack.open(this.$i18n.label().save_ok, 'OK');
         Object.assign(this.config.shared.hub,hub);
         Object.assign(this.currentHub,hub);
+        this.ensurePageOptions(this.currentHub);
         }, (err) => this.$snack.open(err.error, 'OK'),
       () => this.isLoading = false
     );

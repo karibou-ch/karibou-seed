@@ -79,7 +79,7 @@
 <!-- SELECTION -->
 <!-- <kng-product-swipe [user]="user" [hidden]="sortedCategories.length<5" mailchimp="true" [hub]="store" ></kng-product-swipe> -->
 <!-- PINNED (isMinimal for b2b-school)-->
-<kng-product-swipe class="boost theme-gradient" headerVariant="light" [user]="user" [boost]="true" [hub]="store">
+<kng-product-swipe *ngIf="pinnedHomeActive" class="boost theme-gradient" headerVariant="light" [user]="user" [boost]="true" [hub]="store">
 </kng-product-swipe>
 
 <!-- SÉLECTION DE SAISON (V1 · Option B) -->
@@ -257,8 +257,8 @@
     </li>
   </ul>
 
-  <!-- THEMES : FIXME route /home/theme/:slug -->
-  <ul *ngIf="themes.length">
+  <!-- THEMES (hidden in prod while not ready): FIXME route /home/theme/:slug -->
+  <ul *ngIf="themes.length" hidden>
     <li class="menu-section-title hide-sm">
       <b>Les thèmes</b>
     </li>
@@ -282,14 +282,6 @@
       <!-- <img [src]="category.cover" hidden> -->
       <i [class]="category.image" class="icon hide-md hide-lg"></i>
       <span>{{getCategoryI18n(category)}}</span>
-    </li>
-    <li class="menu-section-title hide-sm" *ngIf="themes.length">
-      <b>Les thèmes</b>
-    </li>
-    <li [routerLink]="['/store',store,'home','theme',theme.slug]"
-        class="subs-item"
-        *ngFor="let theme of themes">
-      <span>{{theme.name}}</span>
     </li>
   </ul>
 
