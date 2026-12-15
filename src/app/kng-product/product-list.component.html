@@ -9,7 +9,7 @@
           <span class="material-symbols-outlined size-large">arrow_back</span>
         </button>
 
-        <div class="page-title text-overflow" [hidden]="isForSubscriptionList">{{category.current.name}}</div>
+        <div class="page-title text-overflow" [hidden]="isForSubscriptionList">{{category.current?.name}}</div>
         <div class="cart visible"  >
           <div class="subscription-cart" [hidden]="!activeSubscription"  href="javascript:;" [routerLink]="['/store',store,'home','cart','default']" [queryParams]="subscriptionQueryParams">
             <button>
@@ -39,8 +39,8 @@
 
       <!-- TITLE -->
       <div class="banner" >
-        <h1 [innerHtml]="category.current.name"></h1>
-        <h2 [innerHtml]="category.current.description"></h2>
+        <h1 [innerHtml]="category.current?.name"></h1>
+        <h2 [innerHtml]="category.current?.description"></h2>
       </div>
 
 
@@ -85,6 +85,7 @@
       <kng-product-grouped-list class=""
       *ngIf="products.length"
         [alphasort]="category.current?.type !== 'theme'"
+        [preserveOrder]="category.current?.type === 'theme'"
         showSection="true"
         [clazz]="isForSubscriptionBusiness?'large':''"
         [displayVendor]="true"
