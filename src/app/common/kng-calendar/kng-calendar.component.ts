@@ -194,6 +194,7 @@ export class KngCalendarComponent implements OnInit {
         this.currentWeek.shift();
       }
       this.updateLastMinuteAvailability();
+      setTimeout(() => this.scrollSelectedDayIntoView());
     })
   }
 
@@ -203,6 +204,10 @@ export class KngCalendarComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    this.scrollSelectedDayIntoView();
+  }
+
+  scrollSelectedDayIntoView() {
     try {
       const scroller = document.querySelector('kng-calendar .calendar');
       const selected = scroller && scroller.querySelector('.element.selected');
