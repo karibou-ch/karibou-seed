@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Order, OrderCustomerInvoices, OrderService } from 'kng2-core';
 import { i18n } from 'src/app/common';
 
-function filenameFromDisposition(disposition: string | null): string {
+function filenameFromDisposition(disposition: string | null): string | null {
   const encoded = disposition && /filename\*=UTF-8''([^;]+)/i.exec(disposition);
   if(encoded) {
     return decodeURIComponent(encoded[1]);
@@ -12,7 +12,22 @@ function filenameFromDisposition(disposition: string | null): string {
   if(plain) {
     return plain[1];
   }
-  return 'invoice.pdf';
+  const bare = disposition && /filename=([^;]+)/i.exec(disposition);
+  if(bare) {
+    return bare[1].trim();
+  }
+  return null;
+}
+
+function pdfBlobFromResponse(response: any): Blob | null {
+  if(response instanceof Blob) {
+    return response;
+  }
+  const body = response && response.body;
+  if(body instanceof Blob) {
+    return body;
+  }
+  return null;
 }
 
 
@@ -150,14 +165,19 @@ export class KngInvoiceComponent implements OnInit {
   }
 
   onDownloadPDF(){
-    this.$order.customerInvoicePdf(this.invoice.year, this.invoice.month).subscribe((response) => {
-      if(!response.body) {
+    this.$order.customerInvoicePdf(this.invoice.year, this.invoice.month).subscribe((response: any) => {
+      const blob = pdfBlobFromResponse(response);
+      if(!blob) {
         return;
       }
-      const url = window.URL.createObjectURL(response.body);
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
+      const month = ('0' + this.invoice.month).slice(-2);
+      const disposition = response && response.headers && response.headers.get
+        ? response.headers.get('Content-Disposition')
+        : null;
       link.href = url;
-      link.download = filenameFromDisposition(response.headers.get('Content-Disposition'));
+      link.download = filenameFromDisposition(disposition) || ('karibou-invoice-' + this.invoice.year + '-' + month + '.pdf');
       link.click();
       window.URL.revokeObjectURL(url);
     },(status)=> {
