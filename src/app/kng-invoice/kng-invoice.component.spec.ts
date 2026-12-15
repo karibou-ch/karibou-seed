@@ -76,4 +76,26 @@ describe('KngInvoiceComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Télécharger la facture');
     expect(fixture.nativeElement.querySelector('button.download').hidden).toBe(false);
   });
+
+  it('downloads the blob carried by the HTTP response', () => {
+    const blob = new Blob(['%PDF'], { type: 'application/pdf' });
+    const order = TestBed.inject(OrderService) as any;
+    order.customerInvoicePdf = () => ({
+      subscribe: (next) => next({
+        body: blob,
+        headers: { get: () => 'attachment; filename="releve.pdf"' }
+      })
+    });
+    render(invoiceFor(paidOrder, 12.5));
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:invoice');
+    spyOn(URL, 'revokeObjectURL');
+    const link = { click: jasmine.createSpy('click'), href: '', download: '' };
+    spyOn(document, 'createElement').and.returnValue(link);
+
+    fixture.componentInstance.onDownloadPDF();
+
+    expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
+    expect(link.click).toHaveBeenCalled();
+    expect(link.download).toBe('releve.pdf');
+  });
 });
