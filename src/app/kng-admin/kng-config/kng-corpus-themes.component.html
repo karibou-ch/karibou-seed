@@ -1,0 +1,41 @@
+<div class="container">
+<h3>Thèmes</h3>
+<hr class="dashed"/>
+<kng-config-input clazz="config" format="menu"></kng-config-input>
+<kng-config-input clazz="config" label="Langue" format="lang"></kng-config-input>
+<div *ngFor="let theme of themes">
+  <p class="gray">{{ theme.ragSlug }} · {{ theme.displayName }} · révision {{ theme.activeRevision || '—' }}</p>
+
+  <kng-config-input clazz="config" label="Nom" name="corpus-name-{{theme.ragSlug}}" format="text"
+                    [(ngModel)]="theme.frontend.name[$i18n.locale]"></kng-config-input>
+  <kng-config-input clazz="config" label="Description" name="corpus-description-{{theme.ragSlug}}" format="text"
+                    [(ngModel)]="theme.frontend.description[$i18n.locale]"></kng-config-input>
+  <kng-config-input clazz="config" label="Actif" name="corpus-active-{{theme.ragSlug}}" format="checkbox"
+                    [(ngModel)]="theme.active"></kng-config-input>
+  <kng-config-input clazz="config" label="Vitrine" name="corpus-pinned-{{theme.ragSlug}}" format="checkbox"
+                    [(ngModel)]="theme.frontend.frontend.pinned"></kng-config-input>
+  <kng-config-input clazz="config" label="Image" name="corpus-image-{{theme.ragSlug}}" format="image"
+                    [config]="config"
+                    (imageChange)="onImage($event)"
+                    [(ngModel)]="theme.frontend.frontend.image"></kng-config-input>
+  <kng-config-input clazz="config" label="Couleur" name="corpus-color-{{theme.ragSlug}}" format="text"
+                    [(ngModel)]="theme.frontend.frontend.color"></kng-config-input>
+
+  <div class="dates">
+    <mdc-text-field label="Début" type="date" [(ngModel)]="theme.activeFrom"></mdc-text-field>
+    <mdc-text-field label="Fin" type="date" [(ngModel)]="theme.activeTo"></mdc-text-field>
+  </div>
+
+  <div class="actions">
+    <button mdc-button outlined (click)="openText(theme, 'body')">Brief</button>
+    <button mdc-button outlined (click)="openText(theme, 'raw')">mapllm.raw</button>
+    <button mdc-button outlined (click)="openText(theme, 'mds')">mapllm.mds</button>
+  </div>
+  <div class="actions">
+    <button mdc-button raised (click)="save(theme, 'save')">Enregistrer</button>
+    <button mdc-button outlined (click)="save(theme, 'candidate')">Candidate</button>
+    <button mdc-button outlined (click)="save(theme, 'publish')">Publier</button>
+  </div>
+  <hr class="dashed"/>
+</div>
+</div>
