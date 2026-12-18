@@ -33,7 +33,7 @@ Do not start a second copy of a surface this run did not own. Teardown stops onl
 .cursor/skills/verify-karibou-seed/scripts/doctor.sh
 ```
 
-Read-only. Exit 0 only when Node matches `.nvmrc` and no other `ng test` is already using this checkout. It reports whether something listens on port 4200 (`127.0.0.1` or `::1`) and does not kill it. `nvm` is sourced with nounset and errexit relaxed. Run doctor before every drive. If doctor fails, do not start Karma.
+Read-only. Exit 0 when Node matches `.nvmrc` and no other `ng test` is already using this checkout. The port line is `free`, `busy`, or `unknown`. Start `ng serve` only when it says `free`. `unknown` is not free, and it does not block Karma. A failed doctor (wrong Node, or `ng test` already running) blocks Karma. `nvm` is sourced with nounset and errexit relaxed. Run doctor before every drive.
 
 ## Drive
 

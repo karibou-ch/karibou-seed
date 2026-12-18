@@ -118,10 +118,10 @@ set -e
 case "$probe" in
   0) port4200="busy" ;;
   1) port4200="free" ;;
-  *) fail "cannot tell if port 4200 is listening" ;;
+  *) port4200="unknown" ;;
 esac
 
 echo "doctor: ok"
 echo "root: $ROOT"
 echo "node: $(node -v)"
-echo "port 4200: $port4200 (127.0.0.1 and ::1, left alone)"
+echo "port 4200: $port4200 (127.0.0.1 and ::1, left alone; start ng serve only when free)"
