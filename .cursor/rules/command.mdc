@@ -1,0 +1,34 @@
+---
+description: Une situation, une commande. /help pstack liste sans lancer.
+alwaysApply: true # pragma: allowlist secret
+---
+
+# Command
+
+## Help
+
+S'applique seulement si ce tour est `/help pstack`. Sinon, ignorer cette section.
+
+`/help pstack` ne parcourt que la table pstack. Le titre affiché est **pstack**.
+
+Ne lance rien. Garde une ligne seulement si la discussion en cours la rend utile. Une commande par ligne, avec pourquoi elle colle.
+
+Aucune ligne ne colle → le dire, puis stoppe.
+
+## Proposer
+
+Hors `/help`. Une situation. Match → première ligne = la commande à taper, sans la lancer. Pas de seconde. Aucun match → silence. Déjà demandée → fais le travail.
+
+Ce dépôt n'a pas le runtime Edgar ni le registre James. Pas de `/kernel-analyse-behavior`, `/kernel-create-skill`, `/kernel-improve-kernel`.
+
+## pstack
+
+| Discussion | Commande |
+| --- | --- |
+| Travail non trivial, preuve du driver | `/poteto-mode <but>. preuve = verify.mdc + verify-this` |
+| Pourquoi ce choix, aucun fichier | `/why <sujet>. ne change aucun fichier.` |
+| Comment ça marche, où ça vit | `/how <sujet>. ne change aucun fichier.` |
+| Petit diff, frontière d'import | `/blast-radius` |
+| Bug, un spec nommé, rouge d'abord | `/tdd` |
+| « Fini » sans artefact du driver | `verify-this` |
+| Prudence de code, sur demande | lire `CLAUDE.mdc` (cause racine : §5) |

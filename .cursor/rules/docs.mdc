@@ -1,0 +1,44 @@
+---
+description: >-
+  Une page de karibou-seed va dans docs/. Le thème boutique est karibou-design.mdc.
+  pages/DESIGN.md et packages/agentic-client/DESIGN*.md sont le canon Edgar copié
+  au chemin d'origine : ils ne décrivent pas les écrans kng-*.
+globs: docs/**/*.md,pages/DESIGN.md,pages/DESIGN.*.md,packages/agentic-client/DESIGN.md,packages/agentic-client/DESIGN.*.md
+alwaysApply: false
+---
+
+# Doc — karibou-seed
+
+Une page va dans le dépôt qui porte le code qu'elle décrit. Ici : les écrans boutique.
+
+| Rôle | Où | Cette page suffit pour |
+| --- | --- | --- |
+| Écran boutique | `docs/` de ce dépôt | produire l'écran. Il appelle `kng2-core`, il ne redéfinit pas le service |
+| Service partagé | `kng2-core` | le contrat du service. Ne pas le recopier ici |
+| Spec métier HTTP | `karibou-api.wiki` | commande, calendrier, paiement, hub. L'écran cite la page, il ne la réécrit pas |
+| Admin / logistique | `kio2-admin` | écrans vendeur et shopper |
+
+## Arbre
+
+| Niveau | Fichier | Rôle |
+| --- | --- | --- |
+| 1. Index | `docs/00.INDEX.md` | Carte de ce dépôt. Absent tant qu'il n'est pas écrit : ne pas l'inventer. |
+| 2. Racine | `N.<INVARIANT>.md` | Un besoin client (`Déclencheur` → `Opérations` → `Finalité`). |
+| 3. Feuille | `N.<INVARIANT>.<SUJET>.md` | Un segment après l'invariant. Cite sa racine, le symbole, le fichier, le spec. |
+| Design boutique | `.cursor/rules/karibou-design.mdc` | Tokens réels : `src/styles/styles.scss`. |
+| Design copié | `pages/DESIGN.md`, `packages/agentic-client/DESIGN.md` | Canon des pages HTML et du client Edgar, au chemin d'origine. `DESIGN.GUIDE.md` cite `DESIGN.md`. Ces fichiers ne s'appliquent pas aux écrans `kng-*`. |
+
+Les pages déjà là (`docs/DESIGN.CALENDAR.md`, `docs/DESIGN.HOME-UNIVERS.md`, `docs/DESIGN.SWIPE-BOX.md`, `docs/routes.v1.md`) gardent leur nom.
+
+## Gabarit
+
+1. `Déclencheur` — le client
+2. `Opérations` — méthode `kng2-core` ou route HTTP, et la spec wiki si l'écran en dépend
+3. `Finalité`
+4. `ACL`
+5. `Edge cases`
+6. `Tests` — un spec Karma (`verify.mdc`), ou le mocha de `karibou-api` si l'effet est HTTP
+7. `WARNING`
+8. `Exemple de code`
+
+Pas de nouveau markdown sans demande. Bloc absent : écrire « absent », sans inventer le symbole.
