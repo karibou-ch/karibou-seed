@@ -39,7 +39,7 @@ Les pages déjà là (`docs/DESIGN.CALENDAR.md`, `docs/DESIGN.HOME-UNIVERS.md`, 
 3. `Finalité`
 4. `ACL`
 5. `Edge cases`
-6. `Tests` — un spec Karma (`verify.mdc`), ou le mocha de `karibou-api` si l'effet est HTTP
+6. `Tests` — un spec Karma du composant, ou le mocha de `karibou-api` si l'effet est HTTP
 7. `WARNING`
 8. `Exemple de code`
 

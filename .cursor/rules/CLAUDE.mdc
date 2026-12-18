@@ -72,8 +72,6 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
-Proof of done: `verify.mdc`.
-
 ## 5. Root Cause
 When a behavior, test or trajectory is wrong:
 - Keep at least two hypotheses. Test each with a check that could disprove it.
