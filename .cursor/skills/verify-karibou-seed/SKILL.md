@@ -9,11 +9,15 @@ karibou-seed is the Angular storefront. It calls kng2-core. It does not host Edg
 
 ## Launch
 
-From the repo root. `.nvmrc` is `20`. Load nvm before Karma:
+From the repo root. `.nvmrc` is `20`. Source nvm only when `node` is not that major:
 
 ```bash
-. "$HOME/.nvm/nvm.sh"
-nvm use
+expected="$(tr -d '[:space:]' < .nvmrc)"
+actual="$(node -p "process.versions.node.split('.')[0]")"
+if [ "$actual" != "$expected" ]; then
+  . "$HOME/.nvm/nvm.sh"
+  nvm use
+fi
 NODE_OPTIONS=--openssl-legacy-provider npx ng test --watch=false --browsers=ChromeHeadless --include=<spec>
 ```
 
@@ -37,7 +41,7 @@ There is no `features/` map in this repo. The Edgar feature map does not apply. 
 
 Name the spec that sits next to the code you changed. The `it` title in that file is the proof. A different `it` does not prove this one.
 
-When the change is a rendered screen, also open `http://localhost:4200/` (never `127.0.0.1`) and click the flow: type, submit, navigate. Check the other route that reads the same cart, user or config state. `npm start` only if port 4200 is free.
+When the change is a rendered screen, also open `http://localhost:4200/` (never `127.0.0.1`) and click the flow: type, submit, navigate. Check the other route that reads the same cart, user or config state. `npm start` only if port 4200 is free. The default build calls `http://localhost:4000` (`environment.ts`). This repo does not start karibou-api. If nothing answers there, the screen proof is INCONCLUSIVE. A Karma spec does not need that server. Do not take port 4000 if something is already listening.
 
 After an edit, rerun the specs of the same area, still not the whole suite:
 
@@ -57,8 +61,8 @@ Write proof under `.cursor/skills/verify-karibou-seed/artifacts/<spec-id>/`. Kee
 Proof standards:
 
 - Exercise the behavior the screen or the service actually uses. A private helper call is not the proof unless that helper is the change.
-- Karma's `progress` reporter (`karma.conf.js`) prints `Executed N of N SUCCESS` and `TOTAL: N SUCCESS`. It does not print a passing `it` title. A failure names the spec.
-- Proof of the named file: exit 0, that file is the only `--include`, and N equals the number of active `it(` in the file. A commented `it` does not count. N is at least 1. A file with no active `it` is not a proof.
+- Karma's `progress` reporter (`karma.conf.js`) prints `Executed N of M`. It does not print a passing `it` title. A failure names the spec. With no skips the line is `Executed N of N SUCCESS`.
+- N is the specs Karma runs: `it(` and `fit(` that are not `xit(` and not on a commented line. `xit(` is skipped, so it is not part of N. Exit 0, one `--include`, and the executed count equals that N. N is at least 1. A file with no running spec is not a proof.
 - A screenshot without a click is not proof of a screen.
 - `ng build` and lint are not proof.
 - Verdict: `VERIFIED | NOT VERIFIED | INCONCLUSIVE`. Missing Chrome is INCONCLUSIVE env. Do not swap the driver to make it green.

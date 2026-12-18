@@ -9,6 +9,8 @@ alwaysApply: false
 
 # Doc — karibou-seed
 
+`docs/README.CURSOR.md` est le contrat de l'agent. Cette règle ne s'applique pas à ce fichier.
+
 Une page va dans le dépôt qui porte le code qu'elle décrit. Ici : les écrans boutique.
 
 | Rôle | Où | Cette page suffit pour |

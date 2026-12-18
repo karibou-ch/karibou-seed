@@ -2,7 +2,7 @@
 # Read-only. Does not start ng, Karma, or Chrome.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd -P)"
 cd "$ROOT"
 
 fail() { echo "doctor: $*" >&2; exit 1; }
@@ -50,6 +50,9 @@ ng_test_in_root() {
       cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || :)"
     elif command -v lsof >/dev/null 2>&1; then
       cwd="$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | awk '/^n/ {print substr($0,2); exit}')"
+    fi
+    if [ -n "$cwd" ]; then
+      cwd="$(cd "$cwd" 2>/dev/null && pwd -P || printf '%s' "$cwd")"
     fi
     if [ "$cwd" = "$ROOT" ]; then
       echo "$pid $cmd"

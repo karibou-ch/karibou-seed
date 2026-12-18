@@ -21,7 +21,7 @@ Done = le driver nommé a tourné. Un `ng build`, un lint ou une capture seule n
 
 - Spec : `NODE_OPTIONS=--openssl-legacy-provider npx ng test --watch=false --browsers=ChromeHeadless --include=<src/app/….spec.ts>`.
 - Un fichier. Jamais `npm test` (watch, suite entière). `npm run build:test` lance toute la suite : ce n'est pas la preuve d'un écran.
-- Node : `.nvmrc` (20). `nvm use` avant Karma.
+- Node : `.nvmrc` (20). `nvm use` seulement si `node` n'est pas cette majeure.
 - Navigateur : `npm start` (`ng serve`) seulement si rien n'écoute sur le port 4200, ni en `127.0.0.1` ni en `::1`. L'URL de la page reste `http://localhost:4200/`. `127.0.0.1` dans la barre d'adresse est une autre origine : cookies et CORS ratent.
 - Un second `ng serve` est interdit. Ne pas tuer un serveur que ce run n'a pas lancé.
 - Écran : cliquer le flux. Spec : le `it` nommé passe, exit 0.
