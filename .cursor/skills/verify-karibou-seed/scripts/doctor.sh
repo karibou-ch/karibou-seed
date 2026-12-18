@@ -28,9 +28,40 @@ if [ "$actual" != "$expected" ]; then
   fail "node $actual != .nvmrc $expected"
 fi
 
-if pgrep -af "ng test" | grep -F "$ROOT" | grep -v "doctor.sh" >/dev/null; then
+# pgrep -a is "full command" on Linux and "ancestors" on macOS. Match -f on both,
+# then compare the process cwd to this checkout.
+ng_test_in_root() {
+  local pids pid cmd cwd
+  pids="$(pgrep -f "ng test" 2>/dev/null || :)"
+  for pid in $pids; do
+    if [ "$pid" = "$$" ] || [ "$pid" = "$PPID" ]; then
+      continue
+    fi
+    cmd="$(ps -p "$pid" -o args= 2>/dev/null || :)"
+    case "$cmd" in
+      *pgrep*|*grep*) continue ;;
+    esac
+    case "$cmd" in
+      *"ng test"*) ;;
+      *) continue ;;
+    esac
+    cwd=""
+    if [ -r "/proc/$pid/cwd" ]; then
+      cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || :)"
+    elif command -v lsof >/dev/null 2>&1; then
+      cwd="$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | awk '/^n/ {print substr($0,2); exit}')"
+    fi
+    if [ "$cwd" = "$ROOT" ]; then
+      echo "$pid $cmd"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if ng_test_here="$(ng_test_in_root)"; then
   echo "doctor: ng test is already using $ROOT" >&2
-  pgrep -af "ng test" | grep -F "$ROOT" >&2 || :
+  echo "$ng_test_here" >&2
   exit 1
 fi
 
