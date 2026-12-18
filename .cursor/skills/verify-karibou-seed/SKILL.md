@@ -1,0 +1,69 @@
+---
+name: verify-karibou-seed
+description: "Prove karibou-seed behavior with one Karma spec under src/app, or by clicking the screen on http://localhost:4200/. Use when a change needs a named spec instead of a build or a screenshot. Shared services are proved in kng2-core. HTTP routes are proved in karibou-api."
+---
+
+# Verify karibou-seed
+
+karibou-seed is the Angular storefront. It calls kng2-core. It does not host Edgar, and it has no feature map imported from pr-assistant.
+
+## Launch
+
+From the repo root. `.nvmrc` is `20`. Load nvm before Karma:
+
+```bash
+. "$HOME/.nvm/nvm.sh"
+nvm use
+NODE_OPTIONS=--openssl-legacy-provider npx ng test --watch=false --browsers=ChromeHeadless --include=<spec>
+```
+
+Ready means Karma prints the passing `it` and exits 0. One spec file. Do not run `npm test` (watch mode, whole suite). `npm run build:test` runs every spec. That is not the named proof.
+
+The storefront listens on `http://localhost:4200/` via `npm start` (`NODE_OPTIONS=--openssl-legacy-provider ng serve`). One frontend on that port. Leave a server this run did not start alone.
+
+Do not start a second copy of a surface this run did not own. Teardown stops only processes this run started. Never `pkill` by name (`ng`, `node`, `chrome`).
+
+## Doctor
+
+```bash
+.cursor/skills/verify-karibou-seed/scripts/doctor.sh
+```
+
+Read-only. Exit 0 only when Node matches `.nvmrc` and no other `ng test` is already using this checkout. It reports whether something listens on port 4200 and does not kill it. Run doctor before every drive. If doctor fails, do not start Karma.
+
+## Drive
+
+There is no `features/` map in this repo. The Edgar feature map does not apply. Do not generate one.
+
+Name the spec that sits next to the code you changed. The `it` title in that file is the proof. A different `it` does not prove this one.
+
+When the change is a rendered screen, also open `http://localhost:4200/` (never `127.0.0.1`) and click the flow: type, submit, navigate. Check the other route that reads the same cart, user or config state. `npm start` only if port 4200 is free.
+
+After an edit, rerun the specs of the same area, still not the whole suite:
+
+| Edit touches | Include |
+| --- | --- |
+| panier, checkout | `src/app/kng-cart/**/*.spec.ts` |
+| calendrier, créneau | `src/app/common/kng-calendar/**/*.spec.ts` |
+| produit | `src/app/kng-product/**/*.spec.ts` |
+| compte, adresse | `src/app/kng-user/**/*.spec.ts` |
+| abonnement, paiement | `src/app/common/kng-subscription*/**/*.spec.ts` |
+
+
+## Evidence
+
+Write proof under `.cursor/skills/verify-karibou-seed/artifacts/<spec-id>/`. Keep `karma.txt` (stdout and stderr) and `exit.txt` (exit code). Name the spec path and the `it` title in the note you return.
+
+Proof standards:
+
+- Exercise the behavior the screen or the service actually uses. A private helper call is not the proof unless that helper is the change.
+- The log must show the `it` title passing, not only `TOTAL:`.
+- A screenshot without a click is not proof of a screen.
+- `ng build` and lint are not proof.
+- Verdict: `VERIFIED | NOT VERIFIED | INCONCLUSIVE`. Missing Chrome is INCONCLUSIVE env. Do not swap the driver to make it green.
+
+## Cleanup
+
+Karma `--watch=false` ends the process it started. If a run is still alive, kill that PID only. Never `pkill node`.
+
+Cleanup does not delete `.cursor/skills/verify-karibou-seed/artifacts/`.
