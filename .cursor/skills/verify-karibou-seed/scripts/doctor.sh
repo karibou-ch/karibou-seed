@@ -65,38 +65,58 @@ if ng_test_here="$(ng_test_in_root)"; then
   exit 1
 fi
 
-# ng serve defaults to localhost. Node may bind ::1 only. Probe both stacks.
+# ng serve defaults to localhost. Node may bind ::1 only.
+# 0 = listening, 1 = nothing listening, 2 = the probe itself failed.
+# Non-zero returns stay under set +e: a bare return 1 with set -e exits the shell.
 port_busy() {
-  local port="$1"
+  local port="$1" ss_out ss_status py
+  set +e
   if command -v ss >/dev/null 2>&1; then
-    if ss -ltnH "sport = :${port}" 2>/dev/null | grep -q .; then
-      return 0
+    ss_out="$(ss -ltnH "sport = :${port}" 2>/dev/null)"
+    ss_status=$?
+    if [ "$ss_status" -eq 0 ]; then
+      if [ -n "$ss_out" ]; then
+        return 0
+      fi
+      return 1
     fi
-    return 1
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    return 2
   fi
   python3 -c '
 import socket, sys
 port = int(sys.argv[1])
 pairs = ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1"))
+saw_refusal = 0
 for family, host in pairs:
     sock = socket.socket(family, socket.SOCK_STREAM)
     sock.settimeout(1)
     try:
         sock.connect((host, port))
+    except ConnectionRefusedError:
+        saw_refusal = 1
     except OSError:
         pass
     else:
         sys.exit(0)
     finally:
         sock.close()
-sys.exit(1)
+sys.exit(1 if saw_refusal else 2)
 ' "$port"
+  py=$?
+  return "$py"
 }
 
-port4200="free"
-if port_busy 4200; then
-  port4200="busy"
-fi
+set +e
+port_busy 4200
+probe=$?
+set -e
+case "$probe" in
+  0) port4200="busy" ;;
+  1) port4200="free" ;;
+  *) fail "cannot tell if port 4200 is listening" ;;
+esac
 
 echo "doctor: ok"
 echo "root: $ROOT"
