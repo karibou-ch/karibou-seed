@@ -61,8 +61,8 @@ Write proof under `.cursor/skills/verify-karibou-seed/artifacts/<spec-id>/`. Kee
 Proof standards:
 
 - Exercise the behavior the screen or the service actually uses. A private helper call is not the proof unless that helper is the change.
-- Karma's `progress` reporter (`karma.conf.js`) prints `Executed N of M`. It does not print a passing `it` title. A failure names the spec. With no skips the line is `Executed N of N SUCCESS`.
-- N is the specs Karma runs: `it(` and `fit(` that are not `xit(` and not on a commented line. `xit(` is skipped, so it is not part of N. Exit 0, one `--include`, and the executed count equals that N. N is at least 1. A file with no running spec is not a proof.
+- Karma's `progress` reporter (`karma.conf.js`) prints `Executed N of M`. It does not print a passing `it` title. A failure names the spec.
+- Do not count `it(` in the file. `xit`, `xdescribe`, and specs left out by `fit` or `fdescribe` are already in Karma's line. Proof: exit 0, one `--include`, `Executed N of M` with N at least 1 and `SUCCESS`. A run that executes 0 specs is not a proof.
 - A screenshot without a click is not proof of a screen.
 - `ng build` and lint are not proof.
 - Verdict: `VERIFIED | NOT VERIFIED | INCONCLUSIVE`. Missing Chrome is INCONCLUSIVE env. Do not swap the driver to make it green.
