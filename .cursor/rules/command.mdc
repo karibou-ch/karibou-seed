@@ -9,6 +9,10 @@ Ce dépôt n'a pas de skill verify, pas de doctor, pas de pstack. Pas de `/potet
 
 Pas de runtime Edgar ni de registre James. Pas de `/kernel-analyse-behavior`, `/kernel-create-skill`, `/kernel-improve-kernel`.
 
+## Contrat
+
+Avant un changement de comportement, lire `docs/README.CURSOR.md`. Il porte la commande d'un spec, l'interdit de `npm test`, la version de Node et la contrainte `localhost`. Cette règle est toujours chargée. `docs.mdc` ne l'est pas.
+
 ## Prudence
 
 S'applique quand le tour demande de la prudence de code, une cause racine, ou un correctif qui risquerait un pansement. Sinon, ignorer cette section.
